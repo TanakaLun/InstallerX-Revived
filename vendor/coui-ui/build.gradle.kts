@@ -9,8 +9,9 @@ plugins {
 kotlin {
     android {
         namespace = "io.github.suqi8.coui.kmp.ui"
-        compileSdk = 37
-        compileSdkMinor = 2
+        compileSdk {
+            version = release(37) { minorApiLevel = 2 }
+        }
         minSdk = 26
         androidResources.enable = true
     }
