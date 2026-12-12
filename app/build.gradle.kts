@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.installerx.compose)
     alias(libs.plugins.aboutLibraries)
     alias(libs.plugins.baselineprofile)
 }
@@ -102,20 +102,9 @@ android {
         includeInBundle = false
     }
 
-    flavorDimensions.addAll(listOf("connectivity", "level"))
+    flavorDimensions.add("level")
 
     productFlavors {
-        create("online") {
-            dimension = "connectivity"
-            buildConfigField("boolean", "INTERNET_ACCESS_ENABLED", "true")
-            isDefault = true
-        }
-
-        create("offline") {
-            dimension = "connectivity"
-            buildConfigField("boolean", "INTERNET_ACCESS_ENABLED", "false")
-        }
-
         create("Unstable") {
             dimension = "level"
             isDefault = true
@@ -137,7 +126,6 @@ android {
 
     buildFeatures {
         buildConfig = true
-        compose = true
         aidl = true
     }
 
@@ -146,7 +134,7 @@ android {
             // Module-specific exclusions
             excludes += setOf(
                 "lib/*/libandroidx.graphics.path.so",
-                "lib/*/libdatastore_shared_counter.so"
+                "lib/*/libdatastore_shared_counter.so",
             )
         }
     }
@@ -156,9 +144,9 @@ android {
     }
 }
 
-configurations.all {
+/*configurations.all {
     exclude(group = "androidx.navigationevent", module = "navigationevent-compose")
-}
+}*/
 
 aboutLibraries {
     library {
@@ -169,21 +157,63 @@ aboutLibraries {
     }
 }
 
+// Use the apksig implementation bundled with the lowest installed Build Tools version that
+// supports the signature schemes handled by the app. Newer Build Tools retain this support.
+private val minApksignerBuildTools = "37.0.0"
+
+private fun buildToolsVersionParts(version: String): List<Int> = version
+    .substringBefore('-')
+    .split('.')
+    .map { it.toIntOrNull() ?: 0 }
+    .let { parts -> parts + List((3 - parts.size).coerceAtLeast(0)) { 0 } }
+
+private fun compareBuildToolsVersions(left: String, right: String): Int = buildToolsVersionParts(left).zip(buildToolsVersionParts(right))
+    .firstOrNull { (leftPart, rightPart) -> leftPart != rightPart }
+    ?.let { (leftPart, rightPart) -> leftPart.compareTo(rightPart) }
+    ?: 0
+
+private fun selectApksignerJar(sdkDirectory: File): File {
+    val buildToolsDirectory = sdkDirectory.resolve("build-tools")
+    val selectedDirectory = buildToolsDirectory
+        .listFiles()
+        .orEmpty()
+        .asSequence()
+        .filter { it.isDirectory }
+        .filter { it.resolve("lib/apksigner.jar").isFile }
+        .filter { compareBuildToolsVersions(it.name, minApksignerBuildTools) >= 0 }
+        .minWithOrNull { left, right -> compareBuildToolsVersions(left.name, right.name) }
+        ?: error(
+            "Build Tools >= $minApksignerBuildTools with lib/apksigner.jar are required",
+        )
+    return selectedDirectory.resolve("lib/apksigner.jar")
+}
+
+val apksignerJar = androidComponents.sdkComponents.sdkDirectory.map { sdkDirectory ->
+    selectApksignerJar(sdkDirectory.asFile)
+}
+
 room3 {
     // Specify the schema directory
     schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
+    testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    implementation(libs.commons.compress)
+    implementation(libs.xz)
     implementation(libs.androidx.profileinstaller)
-    "baselineProfile"(project(":baselineprofile"))
-    compileOnly(project(":hidden-api"))
+    implementation(files(apksignerJar))
+    "baselineProfile"(projects.baselineprofile)
+    compileOnly(projects.hiddenApi)
     implementation(libs.androidx.core)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.lifecycle)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androix.splashscreen)
+    implementation(libs.androidx.splashscreen)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.graphics)
@@ -191,13 +221,11 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
-    implementation(libs.androidx.navigation3.runtime)
-    // implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.navigationevent) {
-        exclude(group = "androidx.navigation", module = "navigationevent-compose")
-    }
+    // implementation(libs.androidx.navigation3.runtime)
+    /*    implementation(libs.androidx.navigationevent) {
+            exclude(group = "androidx.navigation", module = "navigationevent-compose")
+        }*/
 
-    implementation(libs.compose.materialIcons)
     // Preview support only for debug builds
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
@@ -222,7 +250,10 @@ dependencies {
 
     implementation(libs.iamr0s.dhizuku.api)
 
-    implementation(project(":app-process"))
+    implementation(projects.appProcess)
+    implementation(projects.uiCore)
+    implementation(projects.uiMd3)
+    implementation(projects.uiMiuix)
 
     // aboutlibraries
     implementation(libs.aboutlibraries.core)
@@ -234,10 +265,10 @@ dependencies {
     // miuix
     implementation(libs.miuix.core)
     implementation(libs.miuix.ui)
-    implementation(libs.miuix.shader)
+    implementation(libs.miuix.material)
     implementation(libs.miuix.blur)
+    implementation(libs.miuix.glass)
     implementation(libs.miuix.preference)
-    implementation(libs.miuix.icons)
     implementation(libs.miuix.navigation)
 
     // okhttp

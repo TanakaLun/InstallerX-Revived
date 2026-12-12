@@ -3,7 +3,6 @@
 package com.rosan.installer.data.engine.parser
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.res.ApkAssets
 import android.content.res.AssetManager
 import android.content.res.`AssetManager$Builder`
@@ -18,99 +17,255 @@ import com.rosan.installer.core.env.DeviceConfig
 import com.rosan.installer.core.reflection.ReflectionProvider
 import com.rosan.installer.core.reflection.invoke
 import com.rosan.installer.core.resParser.parser.AxmlTreeParser
+import com.rosan.installer.data.engine.signature.PendingApkSignatureAnalyzer
 import com.rosan.installer.domain.engine.exception.AnalyseException
+import com.rosan.installer.domain.engine.exception.DescriptorAnalysisUnsupportedException
 import com.rosan.installer.domain.engine.model.AnalyseExtraEntity
 import com.rosan.installer.domain.engine.model.error.AnalyseErrorType
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.XposedModuleInfo
+import com.rosan.installer.domain.engine.model.source.AnalysisMaterializationPolicy
 import com.rosan.installer.domain.engine.model.source.DataEntity
-import org.xmlpull.v1.XmlPullParser
-import org.xmlpull.v1.XmlPullParserException
-import timber.log.Timber
+import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
 import java.io.File
 import java.io.IOException
 import java.util.UUID
-import java.util.zip.ZipEntry
-import java.util.zip.ZipFile
+import kotlinx.coroutines.CancellationException
+import org.xmlpull.v1.XmlPullParser
+import org.xmlpull.v1.XmlPullParserException
+import timber.log.Timber
 
 class ApkParser(
-    private val context: Context,
-    private val reflect: ReflectionProvider
+    private val reflect: ReflectionProvider,
+    private val pendingApkSignatureAnalyzer: PendingApkSignatureAnalyzer,
+    private val unifiedZipFileProvider: UnifiedZipFileProvider,
+    private val xposedModuleParser: XposedModuleParser,
 ) {
     @SuppressLint("DiscouragedPrivateApi")
-    fun parseFull(
-        data: DataEntity,
-        extra: AnalyseExtraEntity
-    ): List<AppEntity> {
+    fun parseFull(data: DataEntity, extra: AnalyseExtraEntity, zipFile: UnifiedZipFile? = null): List<AppEntity> {
+        val parseStartedAt = System.nanoTime()
         val fileEntity = data as? DataEntity.FileEntity
             ?: throw IllegalArgumentException("ApkParser expects a FileEntity, got: ${data::class.simpleName}")
 
         val path = fileEntity.path
-        Timber.d("ApkParser: Processing file path: $path")
-
-        val bestArch = analyseAndSelectBestArchitecture(path, DeviceConfig.supportedArchitectures)
-        Timber.d("ApkParser: Selected Arch for $path is $bestArch")
-
-        return useResources { resources ->
-            try {
-                val apkResources = loadApkResources(resources, path)
-                Timber.d("ApkParser: Resources loaded successfully for $path")
-
-                val entity = if (apkResources.closeResourcesAfterUse) apkResources.resources.assets.use {
-                    loadAppEntity(
-                        apkResources.resources,
-                        apkResources.resources.newTheme(),
-                        apkResources.openManifestParser,
-                        path,
-                        data,
-                        extra,
-                        bestArch ?: Architecture.UNKNOWN
-                    )
-                } else {
-                    loadAppEntity(
-                        apkResources.resources,
-                        apkResources.resources.newTheme(),
-                        apkResources.openManifestParser,
-                        path,
-                        data,
-                        extra,
-                        bestArch ?: Architecture.UNKNOWN
-                    )
-                }
-                Timber.d("ApkParser: Entity parsed successfully -> Pkg: ${entity.packageName}")
-                listOf(entity)
-            } catch (e: Exception) {
-                Timber.e(e, "ApkParser: Failed to parse $path")
-                emptyList()
+        val sourceContext = fileEntity.apkLogContext()
+        Timber.d("ApkParser: Processing source: $sourceContext")
+        // Some APKs are rejected by our ZIP backends but still load through the platform's more
+        // lenient native asset parser. Parse without a ZIP view then; only architecture selection
+        // and Xposed entry probing are lost.
+        val archiveOpenStartedAt = System.nanoTime()
+        val archive = zipFile ?: runCatching { unifiedZipFileProvider.open(fileEntity) }
+            .onFailure { error ->
+                Timber.w(error, "ApkParser: ZIP view unavailable, relying on platform asset loader: $sourceContext")
             }
+            .getOrNull()
+        if (zipFile == null) {
+            Timber.d(
+                "ApkParser timing: ZIP view opened in ${archiveOpenStartedAt.elapsedMillis()} ms " +
+                    "for $sourceContext",
+            )
+        }
+
+        return try {
+            if (fileEntity is DataEntity.FileDescriptorEntity && fileEntity.isNetworkSource && !fileEntity.preInstallIconAnalysis &&
+                fileEntity.networkAppNameSource != NetworkAppNameSource.ApkResources
+            ) {
+                val manifestStartedAt = System.nanoTime()
+                val apk = archive ?: throw IOException("Manifest-only analysis requires an APK ZIP directory")
+                val manifest = apk.getEntry("AndroidManifest.xml") ?: throw IOException("APK has no AndroidManifest.xml")
+                val bytes = apk.openEntry(manifest).use { readBoundedManifest(it) }
+                val entity = parseManifestBytes(bytes, fileEntity, extra, apk)
+                Timber.d(
+                    "ApkParser timing: manifest-only analysis finished in ${manifestStartedAt.elapsedMillis()} ms " +
+                        "for $sourceContext",
+                )
+                return listOf(entity)
+            }
+
+            val architectureStartedAt = System.nanoTime()
+            val bestArch = archive?.let {
+                analyseAndSelectBestArchitecture(it, DeviceConfig.supportedArchitectures)
+            }
+            Timber.d(
+                "ApkParser: Selected Arch for $sourceContext is $bestArch " +
+                    "in ${architectureStartedAt.elapsedMillis()} ms",
+            )
+
+            useResources { resources ->
+                try {
+                    val resourcesStartedAt = System.nanoTime()
+                    val apkResources = loadApkResources(resources, fileEntity, extra.cacheDirectory)
+                    Timber.d(
+                        "ApkParser: Resources loaded successfully for $sourceContext " +
+                            "in ${resourcesStartedAt.elapsedMillis()} ms",
+                    )
+
+                    val entityStartedAt = System.nanoTime()
+                    val entity = try {
+                        if (apkResources.closeResourcesAfterUse) {
+                            apkResources.resources.assets.use {
+                                loadAppEntity(
+                                    apkResources.resources,
+                                    apkResources.resources.newTheme(),
+                                    apkResources.openManifestParser,
+                                    archive,
+                                    path,
+                                    data,
+                                    extra,
+                                    bestArch ?: Architecture.UNKNOWN,
+                                )
+                            }
+                        } else {
+                            loadAppEntity(
+                                apkResources.resources,
+                                apkResources.resources.newTheme(),
+                                apkResources.openManifestParser,
+                                archive,
+                                path,
+                                data,
+                                extra,
+                                bestArch ?: Architecture.UNKNOWN,
+                            )
+                        }
+                    } finally {
+                        apkResources.cleanup()
+                    }
+                    Timber.d(
+                        "ApkParser: Entity parsed successfully -> Pkg: ${entity.packageName}, " +
+                            "entityElapsedMs=${entityStartedAt.elapsedMillis()}",
+                    )
+                    listOf(entity)
+                } catch (e: AnalyseException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.e(e, "ApkParser: Failed to parse $sourceContext")
+                    emptyList()
+                }
+            }
+        } finally {
+            if (zipFile == null) archive?.close()
+            Timber.d("ApkParser timing: full analysis finished in ${parseStartedAt.elapsedMillis()} ms for $sourceContext")
         }
     }
 
-    fun parseZipEntryFull(
-        zipFile: ZipFile,
-        entry: ZipEntry,
-        parentData: DataEntity,
-        extra: AnalyseExtraEntity
+    fun parseArchiveEntryFull(
+        zipFile: UnifiedZipFile,
+        entry: UnifiedZipEntry,
+        parentData: DataEntity.FileEntity,
+        extra: AnalyseExtraEntity,
     ): List<AppEntity> {
+        val entryData = zipFile.toDataEntity(entry, parentData)
+
+        if (parentData is DataEntity.FileDescriptorEntity && parentData.isNetworkSource) {
+            return parseRemoteArchiveEntry(entryData, parentData, extra)
+        }
+
+        // A stored entry from a retained descriptor is already a bounded APK view. Keep the
+        // original fd and let ApkAssets/apksig read that range directly instead of extracting it.
+        if (entryData is DataEntity.FileDescriptorEntity &&
+            (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || entryData.startOffset == 0L)
+        ) {
+            try {
+                return parseFull(entryData, extra)
+            } catch (e: Exception) {
+                // Keep failure semantics aligned with the extraction route below: one bad entry
+                // must not abort the whole container analysis, so give extraction a chance.
+                Timber.w(e, "Descriptor-backed APK analysis failed, extracting entry instead: ${entry.name}")
+            }
+        }
+
+        Timber.d(
+            "Extracting ZIP entry for full APK analysis: name=${entry.name}, " +
+                "compression=${entry.compressionMethod}, " +
+                "descriptorBacked=${entryData is DataEntity.FileDescriptorEntity}",
+        )
         val tempFile = File.createTempFile("anl_${UUID.randomUUID()}", ".apk", File(extra.cacheDirectory))
 
         return try {
-            zipFile.getInputStream(entry).use { input ->
-                tempFile.outputStream().use { output -> input.copyTo(output) }
+            val extractionStartedAt = System.nanoTime()
+            zipFile.openEntry(entry).use { input ->
+                tempFile.outputStream().use { output ->
+                    input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
+                }
             }
+            Timber.d(
+                "Extracted ZIP entry for full APK analysis: name=${entry.name}, " +
+                    "bytes=${tempFile.length()}, elapsedMs=${extractionStartedAt.elapsedMillis()}",
+            )
 
-            val tempData = DataEntity.FileEntity(tempFile.absolutePath).apply {
-                source = DataEntity.ZipFileEntity(entry.name, parentData as DataEntity.FileEntity)
+            val tempData = DataEntity.FileEntity(tempFile.absolutePath, networkLoadAppIcon = parentData.networkLoadAppIcon).apply {
+                source = entryData
             }
 
             val results = parseFull(tempData, extra)
 
             if (results.isEmpty()) tempFile.delete()
             results
+        } catch (e: AnalyseException) {
+            tempFile.delete()
+            throw e
         } catch (e: Exception) {
             Timber.e(e, "Failed to parse zip entry: ${entry.name}")
             tempFile.delete()
             emptyList()
+        }
+    }
+
+    private fun parseRemoteArchiveEntry(
+        entryData: DataEntity,
+        parent: DataEntity.FileDescriptorEntity,
+        extra: AnalyseExtraEntity,
+    ): List<AppEntity> = try {
+        if (extra.checkAppSignature) throw IOException("Full split-package signature verification requires a cached source")
+        if (parent.preInstallIconAnalysis || parent.networkAppNameSource == NetworkAppNameSource.ApkResources) {
+            if (entryData !is DataEntity.FileDescriptorEntity ||
+                (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && entryData.startOffset != 0L)
+            ) {
+                throw IOException("Loading resources from this base APK requires a cached source")
+            }
+            parseFull(entryData, extra).also {
+                if (it.isEmpty()) throw IOException("Unable to load remote base APK resources")
+            }
+        } else if (entryData is DataEntity.FileDescriptorEntity) {
+            unifiedZipFileProvider.open(entryData, allowLocalHeaderFallback = false).use { apk ->
+                val manifest = apk.getEntry("AndroidManifest.xml") ?: throw IOException("Base APK has no AndroidManifest.xml")
+                val bytes = apk.openEntry(manifest).use { readBoundedManifest(it) }
+                listOf(parseManifestBytes(bytes, entryData, extra, apk))
+            }
+        } else {
+            val bytes = requireNotNull(entryData.getInputStream()).use { readStreamingApkManifest(it) }
+            listOf(parseManifestBytes(bytes, entryData, extra, null))
+        }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        // The session owns fallback: Smart retains the entire source once; Low Storage rejects it.
+        throw DescriptorAnalysisUnsupportedException(parent, error)
+    }
+
+    private fun parseManifestBytes(
+        bytes: ByteArray,
+        data: DataEntity,
+        extra: AnalyseExtraEntity,
+        archive: UnifiedZipFile?,
+    ): AppEntity {
+        val xmlBlockClass = Class.forName("android.content.res.XmlBlock")
+        val constructor = reflect.getDeclaredConstructor(xmlBlockClass, ByteArray::class.java)
+            ?: throw IOException("XmlBlock constructor is unavailable")
+        val newParser = reflect.getDeclaredMethod("newParser", xmlBlockClass)
+            ?: throw IOException("XmlBlock parser is unavailable")
+        return (constructor.newInstance(bytes) as AutoCloseable).use { block ->
+            loadAppEntity(
+                resources = null,
+                theme = null,
+                openManifestParser = { newParser.invoke(block) as XmlResourceParser },
+                zipFile = archive,
+                path = data.toString(),
+                data = data,
+                extra = extra,
+                arch = archive?.let { analyseAndSelectBestArchitecture(it, DeviceConfig.supportedArchitectures) }
+                    ?: Architecture.UNKNOWN,
+            )
         }
     }
 
@@ -133,36 +288,79 @@ class ApkParser(
     private data class ApkResourceContext(
         val resources: Resources,
         val openManifestParser: () -> XmlResourceParser,
-        val closeResourcesAfterUse: Boolean
+        val closeResourcesAfterUse: Boolean,
+        val cleanup: () -> Unit = {},
     )
 
-    private fun loadApkResources(systemResources: Resources, path: String): ApkResourceContext {
+    private fun loadApkResources(
+        systemResources: Resources,
+        file: DataEntity.FileEntity,
+        cacheDirectory: String,
+    ): ApkResourceContext {
+        val path = file.path
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             try {
-                val apkAssets = ApkAssets.loadFromPath(path)
-                val assetManager = `AssetManager$Builder`()
-                    .addApkAssets(apkAssets)
-                    .build()
-                @Suppress("DEPRECATION")
-                val apkResources = Resources(assetManager, systemResources.displayMetrics, systemResources.configuration)
-                return ApkResourceContext(
-                    resources = apkResources,
-                    openManifestParser = { apkAssets.openXml("AndroidManifest.xml") },
-                    closeResourcesAfterUse = true
-                )
+                val apkAssets = if (file is DataEntity.FileDescriptorEntity) {
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && file.startOffset != 0L) {
+                        throw IOException("Android 9 and 10 cannot load APK resources from an fd range")
+                    }
+                    file.withFileDescriptor { descriptor ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            ApkAssets.loadFromFd(
+                                descriptor,
+                                path,
+                                file.startOffset,
+                                file.length,
+                                0,
+                                null,
+                            )
+                        } else {
+                            ApkAssets.loadFromFd(descriptor, path, false, false)
+                        }
+                    }
+                } else {
+                    ApkAssets.loadFromPath(path)
+                }
+                return createApkResourceContext(systemResources, apkAssets)
             } catch (e: IOException) {
-                Timber.e(e, "Failed to load APK assets from path: $path")
+                if (file is DataEntity.FileDescriptorEntity) {
+                    when (file.analysisMaterializationPolicy) {
+                        AnalysisMaterializationPolicy.TEMPORARY_CACHE -> {
+                            val cachedResources = tryLoadApkResourcesFromCache(
+                                systemResources = systemResources,
+                                file = file,
+                                cacheDirectory = cacheDirectory,
+                            )
+                            if (cachedResources != null) {
+                                return cachedResources
+                            }
+                        }
+
+                        AnalysisMaterializationPolicy.RETAINED_SOURCE_REPLACEMENT,
+                        AnalysisMaterializationPolicy.DISALLOW,
+                        ->
+                            throw DescriptorAnalysisUnsupportedException(file, e)
+                    }
+                }
+
+                Timber.e(e, "Failed to load APK assets from FD/cache: $path")
                 throw AnalyseException(
                     errorType = AnalyseErrorType.ALL_FILES_UNSUPPORTED,
                     message = "Failed to load APK assets.",
-                    cause = e
+                    cause = e,
                 )
             }
         } else {
+            if (file is DataEntity.FileDescriptorEntity) {
+                throw AnalyseException(
+                    errorType = AnalyseErrorType.ALL_FILES_UNSUPPORTED,
+                    message = "Descriptor-backed APK resources require Android 9 or newer",
+                )
+            }
             val constructor = reflect.getDeclaredConstructor(AssetManager::class.java)
                 ?: throw AnalyseException(
                     errorType = AnalyseErrorType.ALL_FILES_UNSUPPORTED,
-                    message = "Failed to find AssetManager constructor via reflection"
+                    message = "Failed to find AssetManager constructor via reflection",
                 )
 
             val assets = constructor.newInstance() as AssetManager
@@ -171,16 +369,16 @@ class ApkParser(
                 obj = assets,
                 name = "addAssetPath",
                 parameterTypes = arrayOf(String::class.java),
-                args = arrayOf(path)
+                args = arrayOf(path),
             ) ?: throw AnalyseException(
                 errorType = AnalyseErrorType.ALL_FILES_UNSUPPORTED,
-                message = "Failed to find or invoke addAssetPath via reflection"
+                message = "Failed to find or invoke addAssetPath via reflection",
             )
 
             if (cookie == 0) {
                 throw AnalyseException(
                     errorType = AnalyseErrorType.ALL_FILES_UNSUPPORTED,
-                    message = "addAssetPath returned 0 for: $path"
+                    message = "addAssetPath returned 0 for: $path",
                 )
             }
             @Suppress("DEPRECATION")
@@ -188,34 +386,86 @@ class ApkParser(
             return ApkResourceContext(
                 resources = apkResources,
                 openManifestParser = { apkResources.assets.openXmlResourceParser("AndroidManifest.xml") },
-                closeResourcesAfterUse = true
+                closeResourcesAfterUse = true,
             )
         }
     }
 
-    private fun setAssetPath(assetManager: AssetManager, assets: Array<ApkAssets>) {
-        val setApkAssetsMtd = reflect.getDeclaredMethod(
-            "setApkAssets",
-            AssetManager::class.java,
-            Array<ApkAssets>::class.java,
-            Boolean::class.java
-        ) ?: throw AnalyseException(
-            errorType = AnalyseErrorType.ALL_FILES_UNSUPPORTED,
-            message = "Failed to find setApkAssets method"
-        )
+    private fun createApkResourceContext(
+        systemResources: Resources,
+        apkAssets: ApkAssets,
+        cleanup: () -> Unit = {},
+    ): ApkResourceContext {
+        val assetManager = `AssetManager$Builder`()
+            .addApkAssets(apkAssets)
+            .build()
 
-        setApkAssetsMtd.isAccessible = true
-        setApkAssetsMtd.invoke(assetManager, assets, true)
+        @Suppress("DEPRECATION")
+        val apkResources = Resources(assetManager, systemResources.displayMetrics, systemResources.configuration)
+        return ApkResourceContext(
+            resources = apkResources,
+            openManifestParser = { apkAssets.openXml("AndroidManifest.xml") },
+            closeResourcesAfterUse = true,
+            cleanup = cleanup,
+        )
+    }
+
+    private fun tryLoadApkResourcesFromCache(
+        systemResources: Resources,
+        file: DataEntity.FileDescriptorEntity,
+        cacheDirectory: String,
+    ): ApkResourceContext? {
+        val directory = File(cacheDirectory)
+        if ((!directory.exists() && !directory.mkdirs()) || !directory.isDirectory) {
+            Timber.w("ApkParser: Unable to create APK analysis cache directory: $cacheDirectory")
+            return null
+        }
+
+        val cachedFile = try {
+            File.createTempFile("apk-analysis-", ".apk", directory)
+        } catch (error: Exception) {
+            Timber.w(error, "ApkParser: Unable to create APK analysis cache file")
+            return null
+        }
+
+        return try {
+            val copiedSize = file.getInputStream().use { input ->
+                cachedFile.outputStream().use { output ->
+                    input.copyTo(output, ANALYSIS_COPY_BUFFER_SIZE)
+                }
+            }
+            if (copiedSize != file.length) {
+                throw IOException(
+                    "Incomplete APK analysis cache: expected=${file.length}, actual=$copiedSize",
+                )
+            }
+
+            val apkAssets = ApkAssets.loadFromPath(cachedFile.path)
+            Timber.i(
+                "ApkParser: Loaded APK assets from analysis cache: " +
+                    "path=${cachedFile.path}, source=${file.path}, size=$copiedSize",
+            )
+            createApkResourceContext(systemResources, apkAssets) {
+                if (!cachedFile.delete() && cachedFile.exists()) {
+                    Timber.w("ApkParser: Failed to delete APK analysis cache: ${cachedFile.path}")
+                }
+            }
+        } catch (error: Exception) {
+            cachedFile.delete()
+            Timber.w(error, "ApkParser: Failed to load APK assets from analysis cache: ${cachedFile.path}")
+            null
+        }
     }
 
     private fun loadAppEntity(
-        resources: Resources,
+        resources: Resources?,
         theme: Resources.Theme?,
         openManifestParser: () -> XmlResourceParser,
+        zipFile: UnifiedZipFile?,
         path: String,
         data: DataEntity,
         extra: AnalyseExtraEntity,
-        arch: Architecture
+        arch: Architecture,
     ): AppEntity {
         var packageName: String? = null
         var sharedUserId: String? = null
@@ -223,15 +473,18 @@ class ApkParser(
         var versionCode: Long = -1
         var versionName = ""
         var minOsdkVersion: String? = null
+        var installLocation: Int? = null
         var label: String? = null
         var icon: Drawable? = null
-        var roundIcon: Drawable? = null
         var minSdk: String? = null
         var targetSdk: String? = null
         val permissions = mutableListOf<String>()
-        val signatureHash = (data as? DataEntity.FileEntity)?.path?.let {
-            SignatureUtils.getApkSignatureHash(context, it)
+        val signatureInfo = if (extra.checkAppSignature) {
+            pendingApkSignatureAnalyzer.analyze(data, extra.cacheDirectory, zipFile, extra.checkSourceStamp)
+        } else {
+            null
         }
+        val signatureHash = signatureInfo?.takeIf { it.verified }?.primarySha256
 
         // Variables for Xposed extraction
         val metaDataMap = mutableMapOf<String, String>()
@@ -250,25 +503,36 @@ class ApkParser(
                             "manifest" -> {
                                 packageName = manifestParser.getAttributeValue(null, "package")
                                 @Suppress("DEPRECATION")
-                                sharedUserId = manifestParser.getAndroidAttributeValue("sharedUserId", android.R.attr.sharedUserId)
+                                sharedUserId =
+                                    manifestParser.getAndroidAttributeValue("sharedUserId", android.R.attr.sharedUserId)
                                 splitName = manifestParser.getAttributeValue(null, "split")
                                 val versionCodeMajor = manifestParser.getAndroidAttributeIntValue(
                                     "versionCodeMajor",
-                                    android.R.attr.versionCodeMajor,
-                                    0
+                                    // TODO Increase minSDK to 28 to get rid of this magic number
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                        android.R.attr.versionCodeMajor
+                                    } else {
+                                        0x01010576
+                                    },
+                                    0,
                                 ).toLong()
                                 val versionCodeMinor = manifestParser.getAndroidAttributeIntValue(
                                     "versionCode",
                                     android.R.attr.versionCode,
-                                    0
+                                    0,
                                 ).toLong()
                                 versionCode = versionCodeMajor shl 32 or (versionCodeMinor and 0xffffffffL)
 
                                 versionName = resolveString(
                                     resources,
                                     manifestParser.getAndroidAttributeResourceValue("versionName", android.R.attr.versionName),
-                                    manifestParser.getAndroidAttributeValue("versionName", android.R.attr.versionName)
+                                    manifestParser.getAndroidAttributeValue("versionName", android.R.attr.versionName),
                                 ) ?: versionName
+                                installLocation = manifestParser.getAndroidAttributeIntValue(
+                                    "installLocation",
+                                    android.R.attr.installLocation,
+                                    Int.MIN_VALUE,
+                                ).takeIf { it != Int.MIN_VALUE }
                             }
 
                             "uses-sdk" -> {
@@ -276,14 +540,15 @@ class ApkParser(
                                     ?: manifestParser.getAndroidAttributeIntValue(
                                         "minSdkVersion",
                                         android.R.attr.minSdkVersion,
-                                        -1
+                                        -1,
                                     ).takeIf { it >= 0 }?.toString()
-                                targetSdk = manifestParser.getAndroidAttributeValue("targetSdkVersion", android.R.attr.targetSdkVersion)
-                                    ?: manifestParser.getAndroidAttributeIntValue(
-                                        "targetSdkVersion",
-                                        android.R.attr.targetSdkVersion,
-                                        -1
-                                    ).takeIf { it >= 0 }?.toString()
+                                targetSdk =
+                                    manifestParser.getAndroidAttributeValue("targetSdkVersion", android.R.attr.targetSdkVersion)
+                                        ?: manifestParser.getAndroidAttributeIntValue(
+                                            "targetSdkVersion",
+                                            android.R.attr.targetSdkVersion,
+                                            -1,
+                                        ).takeIf { it >= 0 }?.toString()
                             }
 
                             "application" -> {
@@ -293,37 +558,52 @@ class ApkParser(
                                 label = resolveString(
                                     resources,
                                     manifestParser.getAndroidAttributeResourceValue("label", android.R.attr.label),
-                                    manifestParser.getAndroidAttributeValue("label", android.R.attr.label)
+                                    manifestParser.getAndroidAttributeValue("label", android.R.attr.label),
                                 )
-                                icon = resolveDrawable(
-                                    resources,
-                                    theme,
-                                    manifestParser.getAndroidAttributeResourceValue("icon", android.R.attr.icon),
-                                    "icon"
-                                )
-                                roundIcon = resolveDrawable(
-                                    resources,
-                                    theme,
-                                    manifestParser.getAndroidAttributeResourceValue("roundIcon", android.R.attr.roundIcon),
-                                    "roundIcon"
-                                )
+                                icon = if (resources != null) {
+                                    resolveApkIcon(
+                                        data = data,
+                                        loadPrimaryIcon = {
+                                            resolveDrawable(
+                                                resources,
+                                                theme,
+                                                manifestParser.getAndroidAttributeResourceValue("icon", android.R.attr.icon),
+                                                "icon",
+                                            )
+                                        },
+                                        loadRoundIcon = {
+                                            resolveDrawable(
+                                                resources,
+                                                theme,
+                                                manifestParser.getAndroidAttributeResourceValue("roundIcon", android.R.attr.roundIcon),
+                                                "roundIcon",
+                                            )
+                                        },
+                                    )
+                                } else {
+                                    null
+                                }
 
                                 // Extract description for Xposed fallback
                                 appDescription = resolveString(
                                     resources,
                                     manifestParser.getAndroidAttributeResourceValue("description", android.R.attr.description),
-                                    manifestParser.getAndroidAttributeValue("description", android.R.attr.description)
+                                    manifestParser.getAndroidAttributeValue("description", android.R.attr.description),
                                 )
                             }
 
                             "meta-data" -> {
                                 if (insideApplication) {
-                                    if (DeviceConfig.currentManufacturer == Manufacturer.OPPO || DeviceConfig.currentManufacturer == Manufacturer.ONEPLUS) {
-                                        if ("minOsdkVersion" == manifestParser.getAndroidAttributeValue("name", android.R.attr.name)) {
+                                    if (DeviceConfig.currentManufacturer == Manufacturer.OPPO ||
+                                        DeviceConfig.currentManufacturer == Manufacturer.ONEPLUS
+                                    ) {
+                                        if ("minOsdkVersion" ==
+                                            manifestParser.getAndroidAttributeValue("name", android.R.attr.name)
+                                        ) {
                                             minOsdkVersion = resolveString(
                                                 resources,
                                                 manifestParser.getAndroidAttributeResourceValue("value", android.R.attr.value),
-                                                manifestParser.getAndroidAttributeValue("value", android.R.attr.value)
+                                                manifestParser.getAndroidAttributeValue("value", android.R.attr.value),
                                             )
                                         }
                                     }
@@ -332,7 +612,7 @@ class ApkParser(
                                     val metaDataValue = resolveString(
                                         resources,
                                         manifestParser.getAndroidAttributeResourceValue("value", android.R.attr.value),
-                                        manifestParser.getAndroidAttributeValue("value", android.R.attr.value)
+                                        manifestParser.getAndroidAttributeValue("value", android.R.attr.value),
                                     )
 
                                     if (metaDataName != null && metaDataValue != null) {
@@ -356,7 +636,9 @@ class ApkParser(
                         }
 
                         XmlPullParser.END_TAG -> {
-                            if (insideApplication && manifestParser.depth == applicationDepth && manifestParser.name == "application") {
+                            if (insideApplication && manifestParser.depth == applicationDepth &&
+                                manifestParser.name == "application"
+                            ) {
                                 insideApplication = false
                                 applicationDepth = -1
                             }
@@ -372,37 +654,44 @@ class ApkParser(
 
         // Final Xposed verification and data extraction
         var xposedInfo: XposedModuleInfo? = null
-        ZipFile(path).use { zip ->
-            // Check modern Xposed indicators if legacy ones were not found
-            if (!isPotentialXposed && (zip.getEntry("META-INF/xposed/module.prop") != null || zip.getEntry("assets/xposed_init") != null)) {
-                isPotentialXposed = true
-            }
+        // Check modern Xposed indicators if legacy ones were not found
+        if (!isPotentialXposed && zipFile != null &&
+            (
+                zipFile.getEntry("META-INF/xposed/module.prop") != null ||
+                    zipFile.getEntry("assets/xposed_init") != null
+                )
+        ) {
+            isPotentialXposed = true
+        }
 
-            if (isPotentialXposed) {
-                xposedInfo = XposedUtils.extract(zip, metaDataMap, appDescription)
-            }
+        if (isPotentialXposed && zipFile != null) {
+            xposedInfo = xposedModuleParser.extract(zipFile, metaDataMap, appDescription)
         }
 
         Timber.d("ApkParser: Manifest parsed. Package: $packageName, Split: $splitName, IsXposed: ${xposedInfo != null}")
         if (packageName.isNullOrEmpty()) throw Exception("Invalid APK: missing package name")
 
-        return if (splitName.isNullOrEmpty()) AppEntity.BaseEntity(
-            packageName = packageName,
-            sharedUserId = sharedUserId,
-            data = data,
-            versionCode = versionCode,
-            versionName = versionName,
-            label = label,
-            icon = icon ?: roundIcon,
-            targetSdk = targetSdk,
-            minSdk = minSdk,
-            minOsdkVersion = minOsdkVersion,
-            xposedInfo = xposedInfo, // Using the extracted info object
-            arch = arch,
-            permissions = permissions,
-            sourceType = extra.dataType,
-            signatureHash = signatureHash
-        ) else {
+        return if (splitName.isNullOrEmpty()) {
+            AppEntity.BaseEntity(
+                packageName = packageName,
+                sharedUserId = sharedUserId,
+                data = data,
+                versionCode = versionCode,
+                versionName = versionName,
+                label = label,
+                icon = icon,
+                targetSdk = targetSdk,
+                minSdk = minSdk,
+                minOsdkVersion = minOsdkVersion,
+                xposedInfo = xposedInfo, // Using the extracted info object
+                arch = arch,
+                permissions = permissions,
+                sourceType = extra.dataType,
+                signatureHash = signatureHash,
+                signatureInfo = signatureInfo,
+                installLocation = installLocation,
+            )
+        } else {
             val metadata = splitName.parseSplitMetadata()
             AppEntity.SplitEntity(
                 packageName = packageName,
@@ -414,7 +703,8 @@ class ApkParser(
                 sourceType = extra.dataType,
                 type = metadata.type,
                 filterType = metadata.filterType,
-                configValue = metadata.configValue
+                configValue = metadata.configValue,
+                signatureInfo = signatureInfo,
             )
         }
     }
@@ -451,8 +741,9 @@ class ApkParser(
         return if (index >= 0) getAttributeIntValue(index, defaultValue) else defaultValue
     }
 
-    private fun resolveString(res: Resources, resId: Int, rawValue: String?): String? {
+    private fun resolveString(res: Resources?, resId: Int, rawValue: String?): String? {
         if (resId == ResourcesCompat.ID_NULL) return rawValue
+        if (res == null) return null
         return try {
             res.getString(resId)
         } catch (_: Exception) {
@@ -470,23 +761,25 @@ class ApkParser(
         }
     }
 
-    private fun Exception.isRecoverableManifestParseException(): Boolean {
-        return this is XmlPullParserException || this is IOException
+    private fun Exception.isRecoverableManifestParseException() = this is XmlPullParserException || this is IOException
+
+    private fun Long.elapsedMillis(): Long = (System.nanoTime() - this) / 1_000_000L
+
+    private companion object {
+        const val ANALYSIS_COPY_BUFFER_SIZE = 1024 * 1024
     }
 
-    private fun analyseAndSelectBestArchitecture(path: String, deviceSupportedArchs: List<Architecture>): Architecture? {
+    private fun analyseAndSelectBestArchitecture(
+        zipFile: UnifiedZipFile,
+        deviceSupportedArchs: List<Architecture>,
+    ): Architecture? {
         val apkArchs = mutableSetOf<Architecture>()
-        runCatching {
-            ZipFile(path).use { zip ->
-                val entries = zip.entries()
-                while (entries.hasMoreElements()) {
-                    val name = entries.nextElement().name
-                    if (name.startsWith("lib/") && name.count { it == '/' } >= 2) {
-                        Architecture.fromArchString(name.split('/')[1])
-                            .takeIf { it != Architecture.UNKNOWN }
-                            ?.let { apkArchs.add(it) }
-                    }
-                }
+        zipFile.entries.forEach { entry ->
+            val name = entry.name
+            if (name.startsWith("lib/") && name.count { it == '/' } >= 2) {
+                Architecture.fromArchString(name.split('/')[1])
+                    .takeIf { it != Architecture.UNKNOWN }
+                    ?.let { apkArchs.add(it) }
             }
         }
 
@@ -513,5 +806,32 @@ class ApkParser(
             ?: apkArchs.firstOrNull { it == Architecture.X86_64 }
             ?: apkArchs.firstOrNull { it == Architecture.X86 }
             ?: apkArchs.firstOrNull()
+    }
+}
+
+/** Keep icon resource reads lazy so remote analysis can skip both drawable variants. */
+internal fun <T> resolveApkIcon(data: DataEntity, loadPrimaryIcon: () -> T?, loadRoundIcon: () -> T?): T? {
+    if (!data.shouldLoadApkIcon()) return null
+    return loadPrimaryIcon() ?: loadRoundIcon()
+}
+
+internal fun DataEntity.shouldLoadApkIcon(): Boolean = when (this) {
+    is DataEntity.FileDescriptorEntity -> preInstallIconAnalysis
+    is DataEntity.FileEntity -> networkLoadAppIcon ?: true
+    else -> true
+}
+
+private fun DataEntity.FileEntity.apkLogContext(): String = buildString {
+    append("path=")
+    append(path)
+    if (this@apkLogContext is DataEntity.FileDescriptorEntity) {
+        archiveEntryName?.let {
+            append(", entry=")
+            append(it)
+        }
+        append(", rangeOffset=")
+        append(startOffset)
+        append(", rangeLength=")
+        append(this@apkLogContext.length)
     }
 }

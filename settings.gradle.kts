@@ -1,3 +1,5 @@
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 pluginManagement {
     includeBuild("build-plugins")
     repositories {
@@ -14,6 +16,18 @@ pluginManagement {
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
+
+/*includeBuild("D:/code/miuix") {
+    dependencySubstitution {
+        substitute(module("top.yukonga.miuix.kmp:miuix-core-android")).using(project(":miuix-core"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-ui-android")).using(project(":miuix-ui"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-material-android")).using(project(":miuix-material"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-blur-android")).using(project(":miuix-blur"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-preference-android")).using(project(":miuix-preference"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-icons-symbol-android")).using(project(":miuix-icons-symbol"))
+        substitute(module("top.yukonga.miuix.kmp:miuix-navigation3-ui-android")).using(project(":miuix-nav"))
+    }
+}*/
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
@@ -66,6 +80,9 @@ rootProject.name = "InstallerX-Revived"
 include(
     ":app",
     ":app-process",
-    ":hidden-api"
+    ":hidden-api",
+    ":ui-core",
+    ":ui-md3",
+    ":ui-miuix",
 )
 include(":baselineprofile")

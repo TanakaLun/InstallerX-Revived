@@ -3,22 +3,23 @@
 package com.rosan.installer.di
 
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
-import com.rosan.installer.ui.page.main.installer.InstallerViewModel
-import com.rosan.installer.ui.page.main.settings.SettingsSharedViewModel
-import com.rosan.installer.ui.page.main.settings.config.all.AllViewModel
-import com.rosan.installer.ui.page.main.settings.config.apply.ApplyViewModel
-import com.rosan.installer.ui.page.main.settings.config.edit.EditViewModel
-import com.rosan.installer.ui.page.main.settings.home.HomePageViewModel
-import com.rosan.installer.ui.page.main.settings.history.HistoryViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.PreferredViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.about.AboutViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.installer.InstallerSettingsViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.installer.authorizer.AuthorizerCustViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.installer.dialog.DialogSettingsViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationSettingsViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.lab.LabSettingsViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.theme.ThemeSettingsViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.uninstaller.UninstallerSettingsViewModel
+import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.settings.SettingsSharedViewModel
+import com.rosan.installer.ui.feature.settings.config.all.AllViewModel
+import com.rosan.installer.ui.feature.settings.config.apply.ApplyViewModel
+import com.rosan.installer.ui.feature.settings.config.edit.EditViewModel
+import com.rosan.installer.ui.feature.settings.history.HistoryViewModel
+import com.rosan.installer.ui.feature.settings.home.HomePageViewModel
+import com.rosan.installer.ui.feature.settings.preferred.PreferredViewModel
+import com.rosan.installer.ui.feature.settings.preferred.about.AboutViewModel
+import com.rosan.installer.ui.feature.settings.preferred.installer.InstallerSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.installer.authorizer.AuthorizerCustViewModel
+import com.rosan.installer.ui.feature.settings.preferred.installer.dialog.DialogSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.installer.notification.NotificationSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.lab.LabSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.network.NetworkSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.theme.ThemeSettingsViewModel
+import com.rosan.installer.ui.feature.settings.preferred.uninstaller.UninstallerSettingsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -36,6 +37,7 @@ val viewModelModule = module {
     viewModelOf(::NotificationSettingsViewModel)
     viewModelOf(::UninstallerSettingsViewModel)
     viewModelOf(::LabSettingsViewModel)
+    viewModelOf(::NetworkSettingsViewModel)
     viewModelOf(::AboutViewModel)
 
     viewModel { (session: InstallerSessionRepository) ->
@@ -45,7 +47,8 @@ val viewModelModule = module {
             get(),
             get(),
             get(),
-            get()
+            get(),
+            get(),
         )
     }
 
@@ -58,7 +61,7 @@ val viewModelModule = module {
             get(),
             get(),
             get(),
-            get()
+            get(),
         )
     }
 
@@ -69,7 +72,7 @@ val viewModelModule = module {
             get(),
             get(),
             get(),
-            get()
+            get(),
         )
     }
 }

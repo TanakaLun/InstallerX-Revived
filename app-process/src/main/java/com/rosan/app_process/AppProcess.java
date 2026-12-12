@@ -7,6 +7,7 @@ import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,20 +22,41 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Queue;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ConcurrentMap;
 
 public abstract class AppProcess implements Closeable {
+    private static final String TAG = "AppProcess";
+
+    static final int TRANSACTION_REMOTE_TRANSACT = IBinder.FIRST_CALL_TRANSACTION + 2;
+
     protected Context mContext = null;
 
-    protected IProcessManager mManager = null;
+    protected volatile IProcessManager mManager = null;
 
-    protected final Map<String, IBinder> mChildProcess = new HashMap<>();
+    protected final ConcurrentMap<String, IBinder> mChildProcess = new ConcurrentHashMap<>();
+
+    // Processes started locally (e.g. the su shell hosting the manager); they must be released on close.
+    private final Queue<Process> mLocalProcesses = new ConcurrentLinkedQueue<>();
 
     public static ProcessParams generateProcessParams(@NonNull String classPath, @NonNull String entryClassName, @NonNull List<String> args) {
+        return generateProcessParams(classPath, entryClassName, args, null);
+    }
+
+    public static ProcessParams generateProcessParams(
+            @NonNull String classPath,
+            @NonNull String entryClassName,
+            @NonNull List<String> args,
+            @Nullable String niceName
+    ) {
         List<String> cmdList = new ArrayList<>();
         cmdList.add("/system/bin/app_process");
         cmdList.add("-Djava.class.path=" + classPath);
         cmdList.add("/system/bin");
+        if (niceName != null) cmdList.add("--nice-name=" + niceName);
         cmdList.add(entryClassName);
         cmdList.addAll(args);
         return new ProcessParams(cmdList, null, null);
@@ -62,12 +84,41 @@ public abstract class AppProcess implements Closeable {
             processData.writeInt(code);
             processData.writeInt(flags);
             processData.appendFrom(data, 0, data.dataSize());
-            return managerBinder.transact(IBinder.FIRST_CALL_TRANSACTION + 2, processData, reply, 0);
+            return managerBinder.transact(TRANSACTION_REMOTE_TRANSACT, processData, reply, 0);
         } catch (RemoteException e) {
             throw new RuntimeException(e);
         } finally {
             processData.recycle();
         }
+    }
+
+    /*
+     * Releases a process that may run as another uid (e.g. root via su).
+     * destroy() cannot signal such a process, so stdin is closed first: the shell exits on EOF,
+     * and NewProcess's orphan watchdog terminates app_process when its stdin is closed.
+     * */
+    static void terminateProcess(@NonNull Process process) {
+        closeQuietly(process::getOutputStream);
+        closeQuietly(process::getInputStream);
+        closeQuietly(process::getErrorStream);
+        try {
+            process.destroy();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "Failed to destroy process", e);
+        }
+    }
+
+    private static void closeQuietly(@NonNull Callable<? extends Closeable> supplier) {
+        try {
+            supplier.call().close();
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to close process stream", e);
+        }
+    }
+
+    private void terminateLocalProcesses() {
+        Process process;
+        while ((process = mLocalProcesses.poll()) != null) terminateProcess(process);
     }
 
     public @NonNull Process start(@NonNull String classPath, @NonNull String entryClassName, @NonNull List<String> args) throws IOException {
@@ -86,6 +137,10 @@ public abstract class AppProcess implements Closeable {
         return start(classPath, entryClass, Arrays.asList(args));
     }
 
+    public <T> @NonNull Process start(@NonNull String classPath, @NonNull Class<T> entryClass, @NonNull String[] args, @Nullable String niceName) throws IOException {
+        return startProcess(generateProcessParams(classPath, entryClass.getName(), Arrays.asList(args), niceName));
+    }
+
     public boolean init() {
         return init(ActivityThread.currentActivityThread().getApplication());
     }
@@ -93,24 +148,30 @@ public abstract class AppProcess implements Closeable {
     public synchronized boolean init(@NonNull Context context) {
         if (initialized()) return true;
         mContext = context;
+        mManager = null;
+        mChildProcess.clear();
 
         IProcessManager manager = newManager();
         if (manager == null) return false;
         mManager = manager;
 
         try {
-            manager.asBinder().linkToDeath(() -> {
-                if (manager.asBinder() != mManager.asBinder()) return;
+            final IBinder managerBinder = manager.asBinder();
+            managerBinder.linkToDeath(() -> {
+                IProcessManager current = mManager;
+                if (current == null || managerBinder != current.asBinder()) return;
                 mManager = null;
+                mChildProcess.clear();
+                terminateLocalProcesses();
             }, 0);
         } catch (RemoteException e) {
-            e.printStackTrace();
+            Log.w(TAG, "Failed to link process manager death recipient", e);
         }
         return initialized();
     }
 
     /*
-     * 启动一个新的Process，并返回一个Android的IBinder，方便进行远程进程管理
+     * Starts a new process and returns its Android binder for remote process management.
      * */
     protected @Nullable IProcessManager newManager() {
         IBinder binder = isolatedServiceBinder(new ComponentName(mContext.getPackageName(), ProcessManager.class.getName()));
@@ -119,25 +180,27 @@ public abstract class AppProcess implements Closeable {
     }
 
     public boolean initialized() {
-        return mContext != null && mManager != null && mManager.asBinder().isBinderAlive();
+        IProcessManager manager = mManager;
+        return mContext != null && manager != null && manager.asBinder().isBinderAlive();
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
+        IProcessManager manager = mManager;
         mContext = null;
-        if (mManager == null || !mManager.asBinder().pingBinder()) return;
+        mManager = null;
+        mChildProcess.clear();
         try {
-            mManager.exit(0);
-        } catch (RuntimeException rethrown) {
-            throw rethrown;
+            if (manager != null && manager.asBinder().pingBinder()) manager.exit(0);
         } catch (Exception ignored) {
+            // exit() kills the remote process before replying, so a dead binder is expected here.
+        } finally {
+            terminateLocalProcesses();
         }
-        // 无需在此处设置为null，因为已经在Binder::linkToDeath中实现了此操作，当ProcessManager::exit时，会调用到此方法
-//        mManager = null;
     }
 
     /*
-     * 根据传来的进程参数启动一个Process
+     * Starts a process with the supplied process parameters.
      * */
     protected @NonNull Process newProcess(@NonNull ProcessParams params) throws IOException {
         List<String> cmdList = params.getCmdList();
@@ -150,13 +213,19 @@ public abstract class AppProcess implements Closeable {
     }
 
     private @NonNull Process startProcess(@NonNull ProcessParams params) throws IOException {
-        if (!initialized()) return newProcess(params);
+        if (!initialized()) {
+            Process process = newProcess(params);
+            mLocalProcesses.add(process);
+            return process;
+        }
         return remoteProcess(params.getCmdList(), params.getEnv(), params.getDirectory());
     }
 
     private @NonNull IProcessManager requireManager() {
-        if (!initialized()) throw new IllegalStateException("please call init() first.");
-        return mManager;
+        IProcessManager manager = mManager;
+        if (mContext == null || manager == null || !manager.asBinder().isBinderAlive())
+            throw new IllegalStateException("please call init() first.");
+        return manager;
     }
 
     public boolean remoteTransact(IBinder binder, int code, Parcel data, Parcel reply, int flags) {
@@ -183,17 +252,14 @@ public abstract class AppProcess implements Closeable {
         }
     }
 
-    private final Map<String, Object> locks = new HashMap<>();
+    private final ConcurrentMap<String, Object> locks = new ConcurrentHashMap<>();
 
-    private synchronized Object buildLock(String token) {
-        Object lock = locks.get(token);
-        if (lock == null) lock = new Object();
-        locks.put(token, lock);
-        return lock;
+    private Object buildLock(String token) {
+        return locks.computeIfAbsent(token, ignored -> new Object());
     }
 
     public IBinder isolatedServiceBinder(@NonNull ComponentName componentName, boolean useCache) {
-        if (!useCache) isolatedServiceBinderUnchecked(componentName);
+        if (!useCache) return isolatedServiceBinderUnchecked(componentName);
         return isolatedServiceBinder(componentName);
     }
 
@@ -201,7 +267,8 @@ public abstract class AppProcess implements Closeable {
         String token = componentName.flattenToString();
         synchronized (buildLock(token)) {
             IBinder existsBinder = mChildProcess.get(token);
-            if (existsBinder != null) return existsBinder;
+            if (existsBinder != null && existsBinder.isBinderAlive()) return existsBinder;
+            if (existsBinder != null) mChildProcess.remove(token, existsBinder);
             final IBinder binder = isolatedServiceBinderUnchecked(componentName);
             if (binder == null) return null;
             mChildProcess.put(token, binder);
@@ -209,24 +276,27 @@ public abstract class AppProcess implements Closeable {
                 binder.linkToDeath(() -> {
                     IBinder curBinder = mChildProcess.get(token);
                     if (curBinder == null || curBinder != binder) return;
-                    mChildProcess.remove(token);
+                    mChildProcess.remove(token, binder);
                 }, 0);
             } catch (RemoteException e) {
-                e.printStackTrace();
+                mChildProcess.remove(token, binder);
+                return null;
             }
             return binder;
         }
     }
 
     private IBinder isolatedServiceBinderUnchecked(@NonNull ComponentName componentName) {
-        return NewProcessReceiver.start(mContext, this, componentName);
+        Context context = mContext;
+        if (context == null) return null;
+        return NewProcessReceiver.start(context, this, componentName);
     }
 
     public static class Default extends AppProcess {
     }
 
     /*
-     * 不在新进程启动，而是直接在当前进程中进行
+     * Runs directly in the current process instead of spawning a new process.
      * */
     public static class None extends AppProcess {
         @Nullable
@@ -236,8 +306,9 @@ public abstract class AppProcess implements Closeable {
         }
 
         @Override
-        public void close() {
+        public synchronized void close() {
             mManager = null;
+            mChildProcess.clear();
         }
     }
 
@@ -250,14 +321,13 @@ public abstract class AppProcess implements Closeable {
             ProcessParams newParams = new ProcessParams(params).setCmdList(newTerminal());
             Process process = super.newProcess(newParams);
             PrintWriter printWriter = new PrintWriter(process.getOutputStream(), true);
-            int count = 0;
-            StringBuilder buffer = new StringBuilder();
+            // exec replaces the shell, so no shell is left blocking on stdin after app_process exits.
+            // A trailing "exit $?" is not reliable: app_process shares stdin and its orphan watchdog consumes it.
+            StringBuilder buffer = new StringBuilder("exec");
             for (String element : params.getCmdList()) {
-                if (++count > 1) buffer.append(" ");
-                buffer.append(element);
+                buffer.append(" ").append(element);
             }
             printWriter.println(buffer);
-            printWriter.println("exit $?");
             return process;
         }
     }
