@@ -81,7 +81,6 @@ import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
-import com.rosan.installer.ui.library.blend.ColorBlendToken
 import com.rosan.installer.ui.library.effect.BgEffectBackground
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
@@ -336,9 +335,9 @@ private fun AboutContentBody(
     val surface = COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.6f)
 
     // Blend configurations map
-    val blendConfigs = remember(isDark) {
+    val blendConfigs = remember(surface) {
         mapOf(
-            "Default" to if (isDark) ColorBlendToken.Overlay_Extra_Thin_Dark else ColorBlendToken.Pured_Regular_Light,
+            "Default" to listOf(BlendColorEntry(surface, BlurBlendMode.SrcOver)),
             "None" to emptyList(),
             "SrcOver" to listOf(BlendColorEntry(surface, BlurBlendMode.SrcOver)),
             "Screen" to listOf(BlendColorEntry(surface, BlurBlendMode.Screen)),

@@ -25,10 +25,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun rememberMiuixBlurBackdrop(enableBlur: Boolean): LayerBackdrop? {
     if (!enableBlur || !isRenderEffectSupported()) return null
     val surfaceColor = MiuixTheme.colorScheme.surface
-    return rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
-    }
+    return rememberLayerBackdrop(backgroundColor = surfaceColor)
 }
 
 /**
@@ -83,10 +80,7 @@ fun Modifier.installerMiuixBlurEffect(
 fun rememberMaterial3BlurBackdrop(enableBlur: Boolean): LayerBackdrop? {
     if (!enableBlur || !isRenderEffectSupported()) return null
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainer
-    return rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
-    }
+    return rememberLayerBackdrop(backgroundColor = surfaceColor)
 }
 
 /**

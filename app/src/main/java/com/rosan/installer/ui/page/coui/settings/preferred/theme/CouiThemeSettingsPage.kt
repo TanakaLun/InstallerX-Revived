@@ -73,7 +73,7 @@ import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 
 @Composable
-fun COUIThemeSettingsPage(
+fun CouiThemeSettingsPage(
     viewModel: ThemeSettingsViewModel = koinViewModel(),
 ) {
     val navigator = LocalNavigator.current
