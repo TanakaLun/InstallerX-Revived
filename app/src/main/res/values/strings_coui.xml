@@ -2,4 +2,5 @@
 <resources>
     <string name="theme_settings_coui_ui">COUI</string>
     <string name="theme_settings_coui_ui_desc">ColorOS interface with COUI components</string>
+    <string name="theme_settings_coui_custom_colors_desc">Customize theme colors in COUI style</string>
 </resources>

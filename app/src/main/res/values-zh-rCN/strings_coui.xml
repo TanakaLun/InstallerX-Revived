@@ -2,4 +2,5 @@
 <resources>
     <string name="theme_settings_coui_ui">COUI</string>
     <string name="theme_settings_coui_ui_desc">采用 COUI 组件的 ColorOS 风格界面</string>
+    <string name="theme_settings_coui_custom_colors_desc">在 COUI 风格下自定义主题颜色</string>
 </resources>

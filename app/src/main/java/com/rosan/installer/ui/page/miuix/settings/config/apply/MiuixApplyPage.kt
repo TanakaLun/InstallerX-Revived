@@ -88,9 +88,9 @@ import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.More
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Close
+import com.rosan.installer.ui.icons.legacy.More
 import top.yukonga.miuix.kmp.menu.WindowIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -129,7 +129,7 @@ fun MiuixApplyPage(id: Long, useBlur: Boolean, viewModel: ApplyViewModel = koinV
                     title = stringResource(R.string.config_scope),
                     navigationIcon = {
                         MiuixBackButton(
-                            icon = MiuixIcons.Regular.Close,
+                            icon = LegacyMiuixVectors.Close,
                             onClick = { navigator.pop() },
                         )
                     },
@@ -556,7 +556,7 @@ private fun TopAppBarActions(viewModel: ApplyViewModel, uiState: ApplyViewState)
         collapseOnSelection = false,
     ) {
         Icon(
-            imageVector = MiuixIcons.Regular.More,
+            imageVector = LegacyMiuixVectors.More,
             tint = MiuixTheme.colorScheme.onBackground,
             contentDescription = stringResource(R.string.menu),
         )

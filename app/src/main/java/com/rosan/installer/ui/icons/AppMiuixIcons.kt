@@ -9,26 +9,26 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.unit.dp
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Back
-import top.yukonga.miuix.kmp.icon.extended.Delete
-import top.yukonga.miuix.kmp.icon.extended.Info
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.extended.Refresh
-import top.yukonga.miuix.kmp.icon.extended.Settings
-import top.yukonga.miuix.kmp.icon.extended.Tune
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Back
+import com.rosan.installer.ui.icons.legacy.Delete
+import com.rosan.installer.ui.icons.legacy.Info
+import com.rosan.installer.ui.icons.legacy.Ok
+import com.rosan.installer.ui.icons.legacy.Refresh
+import com.rosan.installer.ui.icons.legacy.Settings
+import com.rosan.installer.ui.icons.legacy.Tune
 
 object AppMiuixIcons {
     // --- App Icons ---
-    val Settings = MiuixIcons.Regular.Settings
-    val Info = MiuixIcons.Regular.Info
-    val Refresh = MiuixIcons.Regular.Refresh
-    val Ok = MiuixIcons.Regular.Ok
-    val Delete = MiuixIcons.Regular.Delete
-    val Tune = MiuixIcons.Regular.Tune
+    val Settings = LegacyMiuixVectors.Settings
+    val Info = LegacyMiuixVectors.Info
+    val Refresh = LegacyMiuixVectors.Refresh
+    val Ok = LegacyMiuixVectors.Ok
+    val Delete = LegacyMiuixVectors.Delete
+    val Tune = LegacyMiuixVectors.Tune
 
     // --- Navigation Icons ---
-    val Back = MiuixIcons.Regular.Back
+    val Back = LegacyMiuixVectors.Back
 
     val Close: ImageVector
         get() {

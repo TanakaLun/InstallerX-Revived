@@ -85,9 +85,9 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Delete
-import top.yukonga.miuix.kmp.icon.glass.Tune
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Delete
+import com.rosan.installer.ui.icons.legacy.Tune
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.LocalDismissState
@@ -178,7 +178,7 @@ fun MiuixHistoryPage(
                                 if (canClearHistory) {
                                     InstallerMiuixTopBarIconButton(onClick = { showClearConfirmDialog = true }) {
                                         Icon(
-                                            imageVector = MiuixIcons.Glass.Delete,
+                                            imageVector = LegacyMiuixVectors.Delete,
                                             contentDescription = stringResource(R.string.history_clear),
                                             modifier = Modifier.size(24.dp),
                                             tint = MiuixTheme.colorScheme.onSurface,
@@ -192,7 +192,7 @@ fun MiuixHistoryPage(
                                         minHeight = GlassTopAppBarDefaults.ButtonSize,
                                     ) {
                                         Icon(
-                                            imageVector = MiuixIcons.Glass.Delete,
+                                            imageVector = LegacyMiuixVectors.Delete,
                                             contentDescription = stringResource(R.string.history_clear),
                                             modifier = Modifier.size(24.dp),
                                             tint = MiuixTheme.colorScheme.disabledOnSecondaryVariant,
@@ -208,7 +208,7 @@ fun MiuixHistoryPage(
                                     ),
                                 ) {
                                     Icon(
-                                        imageVector = MiuixIcons.Glass.Tune,
+                                        imageVector = LegacyMiuixVectors.Tune,
                                         contentDescription = stringResource(R.string.history_recording),
                                         modifier = Modifier
                                             .size(24.dp)
@@ -320,7 +320,7 @@ fun MiuixHistoryPage(
                 anchor = historyMenuAnchor,
                 anchorContent = {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Tune,
+                        imageVector = LegacyMiuixVectors.Tune,
                         contentDescription = stringResource(R.string.history_recording),
                         modifier = Modifier.size(24.dp),
                         tint = MiuixTheme.colorScheme.onSurface,

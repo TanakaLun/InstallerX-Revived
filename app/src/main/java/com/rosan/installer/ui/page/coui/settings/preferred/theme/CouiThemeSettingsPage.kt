@@ -81,8 +81,7 @@ fun COUIThemeSettingsPage(
     val scrollBehavior = COUIScrollBehavior()
     val listState = rememberLazyListState()
     val isContentScrolled by remember { derivedStateOf { listState.canScrollBackward } }
-    val supportsOs4 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val useOs4 = supportsOs4 && false
+    val useOs4 = false
 
     val layoutDirection = LocalLayoutDirection.current
     val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
@@ -183,7 +182,7 @@ fun COUIThemeSettingsPage(
                             }
                             CouiSwitchWidget(
                                 title = stringResource(R.string.theme_settings_miuix_custom_colors),
-                                description = stringResource(R.string.theme_settings_miuix_custom_colors_desc),
+                                description = stringResource(R.string.theme_settings_coui_custom_colors_desc),
                                 checked = uiState.useMiuixMonet,
                                 onCheckedChange = {
                                     viewModel.dispatch(ThemeSettingsAction.SetUseMiuixMonet(it))

@@ -68,10 +68,9 @@ import top.yukonga.miuix.kmp.basic.SnackbarHost
 import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.glass.Ok
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Close
+import com.rosan.installer.ui.icons.legacy.Ok
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -195,7 +194,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                 title = stringResource(id?.let { R.string.update } ?: R.string.add),
                 navigationIcon = {
                     InstallerMiuixBackButton(
-                        icon = MiuixIcons.Regular.Close,
+                        icon = LegacyMiuixVectors.Close,
                         onClick = { navigator.pop() },
                     )
                 },
@@ -205,7 +204,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                             onClick = { dispatch(EditViewAction.SaveData) },
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Ok,
+                                imageVector = LegacyMiuixVectors.Ok,
                                 contentDescription = stringResource(R.string.save),
                                 modifier = Modifier.size(24.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,
@@ -216,7 +215,7 @@ fun MiuixEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { p
                             onClick = { dispatch(EditViewAction.SaveData) },
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Regular.Ok,
+                                imageVector = LegacyMiuixVectors.Ok,
                                 contentDescription = stringResource(R.string.save),
                             )
                         }

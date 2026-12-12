@@ -70,8 +70,8 @@ import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop as MiuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Add
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Add
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
@@ -107,7 +107,7 @@ private fun SettingsFloatingBottomBar(
                             backdrop = floatingBackdrop,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Add,
+                                imageVector = LegacyMiuixVectors.Add,
                                 contentDescription = stringResource(R.string.add),
                                 modifier = Modifier.size(24.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,

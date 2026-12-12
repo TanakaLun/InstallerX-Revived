@@ -33,8 +33,8 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Close
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Close
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme.isDynamicColor
 
@@ -120,7 +120,7 @@ fun MiuixScopeTipCard(viewModel: AllViewModel) {
             onClick = { viewModel.dispatch(AllViewAction.UserReadScopeTips) },
         ) {
             Icon(
-                imageVector = MiuixIcons.Regular.Close,
+                imageVector = LegacyMiuixVectors.Close,
                 contentDescription = null,
                 tint = MiuixTheme.colorScheme.primary,
             )

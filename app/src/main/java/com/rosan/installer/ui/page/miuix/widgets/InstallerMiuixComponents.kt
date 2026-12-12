@@ -47,8 +47,8 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.ChevronBackward
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.preference.WindowSpinnerPreference
@@ -219,7 +219,7 @@ internal fun InstallerMiuixBackButton(
     if (LocalMiuixComponentScope.current.useOs4 || InstallerTheme.useMiuixOs4) {
         InstallerMiuixTopBarIconButton(onClick = onClick, modifier = modifier, surfaceAlpha = surfaceAlpha) {
             Icon(
-                imageVector = icon ?: MiuixIcons.Glass.ChevronBackward,
+                imageVector = icon ?: LegacyMiuixVectors.ChevronBackward,
                 contentDescription = stringResource(R.string.back),
                 modifier = Modifier.size(24.dp),
                 tint = iconTint,
