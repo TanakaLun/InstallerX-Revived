@@ -46,8 +46,8 @@ ktlint = "1.8.0"
 composeKtlintRules = "0.6.8"
 
 [plugins]
-kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library" }
 installerx-application = { id = "installerx.android.application" }
 installerx-library = { id = "installerx.android.library" }
 installerx-test = { id = "installerx.android.test" }
