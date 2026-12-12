@@ -72,6 +72,15 @@ dependencyResolutionManagement {
 
         mavenLocal()
     }
+    components {
+        all {
+            allVariants {
+                withDependencies {
+                    removeAll { it.group == "io.github.suqi8.coui.kmp" && it.name.startsWith("coui-ui") }
+                }
+            }
+        }
+    }
 }
 
 rootProject.name = "InstallerX-Revived"
@@ -81,3 +90,6 @@ include(
     ":hidden-api",
 )
 include(":baselineprofile")
+
+include(":coui-ui")
+project(":coui-ui").projectDir = file("vendor/coui-ui")

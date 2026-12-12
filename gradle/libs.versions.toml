@@ -46,6 +46,8 @@ ktlint = "1.8.0"
 composeKtlintRules = "0.6.8"
 
 [plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 installerx-application = { id = "installerx.android.application" }
 installerx-library = { id = "installerx.android.library" }
 installerx-test = { id = "installerx.android.test" }
@@ -72,6 +74,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidx-annotation" }
 androidx-core = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version = "1.13.0" }
 androidx-lifecycle = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
@@ -159,6 +162,11 @@ androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchm
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 
 # ColorOS UI (independent of Miuix)
+coui-core = { module = "io.github.suqi8.coui.kmp:coui-core-android", version.ref = "coui" }
+coui-squircle = { module = "io.github.suqi8.coui.kmp:coui-squircle-android", version.ref = "coui" }
+materialKolor-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialKolor" }
+androidx-navigationevent-compose = { module = "androidx.navigationevent:navigationevent-compose", version = "1.1.2" }
+compose-window-size = { module = "org.jetbrains.compose.material3:material3-window-size-class", version = "1.9.0" }
 coui-ui = { module = "io.github.suqi8.coui.kmp:coui-ui-android", version.ref = "coui" }
 coui-preference = { module = "io.github.suqi8.coui.kmp:coui-preference-android", version.ref = "coui" }
 coui-icons = { module = "io.github.suqi8.coui.kmp:coui-icons-android", version.ref = "coui" }

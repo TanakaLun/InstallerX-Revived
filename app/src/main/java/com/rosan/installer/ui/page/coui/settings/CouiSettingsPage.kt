@@ -2,7 +2,10 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.coui.settings
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -10,14 +13,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.ui.icons.AppIcons
-import com.rosan.installer.ui.navigation.*
+import com.rosan.installer.ui.navigation.LocalNavigator
+import com.rosan.installer.ui.navigation.MainPagerState
+import com.rosan.installer.ui.navigation.Route
 import com.rosan.installer.ui.page.coui.settings.config.all.CouiAllPage
 import com.rosan.installer.ui.page.coui.settings.history.CouiHistoryPage
 import com.rosan.installer.ui.page.coui.settings.home.CouiHomePage
 import com.rosan.installer.ui.page.coui.settings.preferred.CouiPreferredPage
 import com.rosan.installer.ui.theme.LocalWindowLayoutInfo
 import com.rosan.installer.ui.theme.WindowLayoutType
-import io.github.suqi8.coui.kmp.basic.*
+import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.Icon
+import io.github.suqi8.coui.kmp.basic.NavigationBar
+import io.github.suqi8.coui.kmp.basic.NavigationBarItem
+import io.github.suqi8.coui.kmp.basic.NavigationItem
+import io.github.suqi8.coui.kmp.basic.NavigationRail
+import io.github.suqi8.coui.kmp.basic.NavigationRailItem
+import io.github.suqi8.coui.kmp.basic.Scaffold
+import io.github.suqi8.coui.kmp.basic.SnackbarHost
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
 
@@ -36,8 +50,12 @@ fun CouiMainLayout(
         if (wide) {
             NavigationRail {
                 navigationItems.forEachIndexed { index, item ->
-                    NavigationRailItem(selected = mainPagerState.selectedPage == index,
-                        onClick = { mainPagerState.animateToPage(index) }, icon = item.icon, label = item.label)
+                    NavigationRailItem(
+                        selected = mainPagerState.selectedPage == index,
+                        onClick = { mainPagerState.animateToPage(index) },
+                        icon = item.icon,
+                        label = item.label,
+                    )
                 }
             }
         }
@@ -47,8 +65,12 @@ fun CouiMainLayout(
                 if (!wide) {
                     NavigationBar {
                         navigationItems.forEachIndexed { index, item ->
-                            NavigationBarItem(selected = mainPagerState.selectedPage == index,
-                                onClick = { mainPagerState.animateToPage(index) }, icon = item.icon, label = item.label)
+                            NavigationBarItem(
+                                selected = mainPagerState.selectedPage == index,
+                                onClick = { mainPagerState.animateToPage(index) },
+                                icon = item.icon,
+                                label = item.label,
+                            )
                         }
                     }
                 }
@@ -62,10 +84,12 @@ fun CouiMainLayout(
                 }
             },
         ) { padding ->
-            SettingsPagerContent(configCount = configCount, mainPagerState = mainPagerState,
+            SettingsPagerContent(
+                configCount = configCount, mainPagerState = mainPagerState,
                 navigationItems = navigationItems, snackbarHostState = snackbarHostState,
                 modifier = Modifier.fillMaxSize(), outerPadding = padding, useFloatingBottomBar = false,
-                useOs4 = false, floatingBackdrop = backdrop, couiBackdrop = backdrop)
+                useOs4 = false, floatingBackdrop = backdrop, couiBackdrop = backdrop,
+            )
         }
     }
 }

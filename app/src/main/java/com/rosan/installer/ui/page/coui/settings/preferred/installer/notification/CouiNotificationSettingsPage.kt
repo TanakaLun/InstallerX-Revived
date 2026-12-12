@@ -35,25 +35,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.device.provider.DeviceCapabilityProvider
 import com.rosan.installer.ui.navigation.LocalNavigator
-import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationSettingsAction
-import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationSettingsViewModel
-import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationStyle
+import com.rosan.installer.ui.page.coui.widgets.CouiIntNumberPickerWidget
+import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackButton
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackdropSurface
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiSpinnerPreference
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopAppBar
-import com.rosan.installer.ui.page.coui.widgets.CouiIntNumberPickerWidget
-import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
+import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationSettingsAction
+import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationSettingsViewModel
+import com.rosan.installer.ui.page.main.settings.preferred.installer.notification.NotificationStyle
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
-import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 @Composable
 fun CouiNotificationSettingsPage(useBlur: Boolean, viewModel: NotificationSettingsViewModel = koinViewModel()) {

@@ -50,6 +50,9 @@ import com.rosan.installer.domain.history.model.InstallMethod
 import com.rosan.installer.domain.history.model.OperationHistoryModel
 import com.rosan.installer.domain.history.model.OperationStatus
 import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.icons.legacy.Delete
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.Tune
 import com.rosan.installer.ui.page.main.settings.history.HistoryBadgeType
 import com.rosan.installer.ui.page.main.settings.history.HistoryViewAction
 import com.rosan.installer.ui.page.main.settings.history.HistoryViewModel
@@ -85,9 +88,6 @@ import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
-import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
-import com.rosan.installer.ui.icons.legacy.Delete
-import com.rosan.installer.ui.icons.legacy.Tune
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.menu.OverlayIconDropdownMenu
 import top.yukonga.miuix.kmp.theme.LocalDismissState

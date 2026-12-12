@@ -10,11 +10,10 @@ enum class UiStyle {
     ;
 
     companion object {
-        fun fromStoredValue(value: String?, legacyMiuix: Boolean = false): UiStyle =
-            if (value == null) {
-                if (legacyMiuix) MIUIX else MATERIAL
-            } else {
-                entries.firstOrNull { it.name == value } ?: MATERIAL
-            }
+        fun fromStoredValue(value: String?, legacyMiuix: Boolean = false): UiStyle = if (value == null) {
+            if (legacyMiuix) MIUIX else MATERIAL
+        } else {
+            entries.firstOrNull { it.name == value } ?: MATERIAL
+        }
     }
 }

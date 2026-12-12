@@ -199,7 +199,7 @@ room3 {
 }
 
 dependencies {
-    implementation(libs.coui.ui)
+    implementation(project(":coui-ui"))
     implementation(libs.coui.preference)
     implementation(libs.coui.icons)
     implementation(libs.coui.blur)

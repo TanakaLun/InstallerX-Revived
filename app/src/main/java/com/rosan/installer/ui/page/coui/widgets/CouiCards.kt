@@ -185,7 +185,7 @@ fun CouiErrorTextBlock(error: Throwable, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         colors = CardColors(
-                        pressedColor = COUITheme.colorScheme.cardPressed,
+            pressedColor = COUITheme.colorScheme.cardPressed,
             color = cardBackgroundColor,
             contentColor = contentColor,
         ),

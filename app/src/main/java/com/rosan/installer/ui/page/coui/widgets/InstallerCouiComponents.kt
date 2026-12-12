@@ -114,6 +114,8 @@ internal fun InstallerCouiSpinnerPreference(
     showValue: Boolean = true,
     insideMargin: PaddingValues = BasicComponentDefaults.InsideMargin,
 ) {
-    WindowSpinnerPreference(items = items, selectedIndex = selectedIndex, title = title, onSelectedIndexChange = onSelectedIndexChange,
-        modifier = modifier, summary = summary, enabled = enabled, showValue = showValue, insideMargin = insideMargin)
+    WindowSpinnerPreference(
+        items = items, selectedIndex = selectedIndex, title = title, onSelectedIndexChange = onSelectedIndexChange,
+        modifier = modifier, summary = summary, enabled = enabled, showValue = showValue, insideMargin = insideMargin,
+    )
 }

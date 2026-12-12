@@ -2,7 +2,6 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.data.settings.repository
 
-import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.os.Build
 import androidx.datastore.preferences.core.Preferences
 import com.rosan.installer.core.env.AppConfig
@@ -24,6 +23,7 @@ import com.rosan.installer.domain.settings.model.preferences.SmartAuthorizerPref
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import com.rosan.installer.domain.settings.repository.AppSettingsRepository
 import com.rosan.installer.domain.settings.repository.BooleanSetting
 import com.rosan.installer.domain.settings.repository.IntSetting
@@ -173,8 +173,10 @@ class AppSettingsRepositoryImpl(
             // OS4 always uses blur; retain the stored preference for OS3 and Material 3.
             useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 (
-                    (UiStyle.fromStoredValue(prefs[AppDataStore.UI_STYLE], prefs[AppDataStore.UI_USE_MIUIX] ?: false) == UiStyle.MIUIX &&
-                        prefs[AppDataStore.UI_USE_MIUIX_OS4] == true) ||
+                    (
+                        UiStyle.fromStoredValue(prefs[AppDataStore.UI_STYLE], prefs[AppDataStore.UI_USE_MIUIX] ?: false) == UiStyle.MIUIX &&
+                            prefs[AppDataStore.UI_USE_MIUIX_OS4] == true
+                        ) ||
                         (prefs[AppDataStore.UI_USE_BLUR] ?: true)
                     ),
             predictiveBackAnimation = PredictiveBackAnimation.fromValueOrDefault(

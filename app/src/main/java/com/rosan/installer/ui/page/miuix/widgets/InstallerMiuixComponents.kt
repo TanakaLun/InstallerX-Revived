@@ -25,6 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.ui.icons.AppMiuixIcons
+import com.rosan.installer.ui.icons.legacy.ChevronBackward
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.getMiuixAppBarColor
 import com.rosan.installer.ui.theme.installerMiuixBlurEffect
@@ -47,8 +49,6 @@ import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassPopupDefaults
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
-import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
-import com.rosan.installer.ui.icons.legacy.ChevronBackward
 import top.yukonga.miuix.kmp.material.GlassDefaults
 import top.yukonga.miuix.kmp.material.isRenderEffectSupported
 import top.yukonga.miuix.kmp.preference.WindowSpinnerPreference

@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.R
 import com.rosan.installer.ui.icons.AppIcons
+import com.rosan.installer.ui.icons.legacy.Add
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
 import com.rosan.installer.ui.library.FloatingBottomBar
 import com.rosan.installer.ui.library.FloatingBottomBarMode
 import com.rosan.installer.ui.navigation.LocalNavigator
@@ -70,8 +72,6 @@ import top.yukonga.miuix.kmp.blur.BlurColors
 import top.yukonga.miuix.kmp.blur.LayerBackdrop as MiuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop as miuixLayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
-import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
-import com.rosan.installer.ui.icons.legacy.Add
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**

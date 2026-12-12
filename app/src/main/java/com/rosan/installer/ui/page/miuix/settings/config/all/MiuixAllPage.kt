@@ -36,6 +36,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.config.ConfigModel
+import com.rosan.installer.ui.icons.legacy.Delete
+import com.rosan.installer.ui.icons.legacy.Edit
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
+import com.rosan.installer.ui.icons.legacy.SelectAll
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.page.main.settings.config.all.AllViewAction
 import com.rosan.installer.ui.page.main.settings.config.all.AllViewModel
@@ -57,10 +61,6 @@ import top.yukonga.miuix.kmp.basic.SnackbarHostState
 import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
-import com.rosan.installer.ui.icons.legacy.Delete
-import com.rosan.installer.ui.icons.legacy.Edit
-import com.rosan.installer.ui.icons.legacy.SelectAll
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 

@@ -9,10 +9,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathNode
 import androidx.compose.ui.graphics.vector.group
 import androidx.compose.ui.unit.dp
-import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
 import com.rosan.installer.ui.icons.legacy.Back
 import com.rosan.installer.ui.icons.legacy.Delete
 import com.rosan.installer.ui.icons.legacy.Info
+import com.rosan.installer.ui.icons.legacy.LegacyMiuixVectors
 import com.rosan.installer.ui.icons.legacy.Ok
 import com.rosan.installer.ui.icons.legacy.Refresh
 import com.rosan.installer.ui.icons.legacy.Settings

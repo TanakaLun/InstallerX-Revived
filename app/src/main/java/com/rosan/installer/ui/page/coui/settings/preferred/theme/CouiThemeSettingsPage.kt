@@ -2,8 +2,6 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.coui.settings.preferred.theme
 
-import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
-import com.rosan.installer.ui.theme.titleRes
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
@@ -52,25 +50,27 @@ import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitD
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import com.rosan.installer.ui.navigation.LocalNavigator
-import com.rosan.installer.ui.page.main.settings.preferred.theme.ThemeSettingsAction
-import com.rosan.installer.ui.page.main.settings.preferred.theme.ThemeSettingsViewModel
-import com.rosan.installer.ui.page.main.widget.card.ColorSwatchPreview
+import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackButton
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiComponentHost
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiSpinnerPreference
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopAppBar
-import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
+import com.rosan.installer.ui.page.main.settings.preferred.theme.ThemeSettingsAction
+import com.rosan.installer.ui.page.main.settings.preferred.theme.ThemeSettingsViewModel
+import com.rosan.installer.ui.page.main.widget.card.ColorSwatchPreview
 import com.rosan.installer.ui.theme.material.PresetColors
-import org.koin.androidx.compose.koinViewModel
+import com.rosan.installer.ui.theme.titleRes
+import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.DropdownItem
-import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun CouiThemeSettingsPage(

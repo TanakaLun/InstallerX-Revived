@@ -1,10 +1,10 @@
 package com.rosan.installer.domain.settings.model.preferences
 
-import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.os.Build
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 
 /**
  * A shared data class to hold the theme-related UI state.
