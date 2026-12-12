@@ -56,6 +56,10 @@ jobs:
         run: |
           ./gradlew assemblePreviewRelease -PAPP_ID="com.android.packageinstaller"
 
+      - name: Verify formatting and UI style migration
+        run: |
+          ./gradlew spotlessCheck testUnstableDebugUnitTest --tests "com.rosan.installer.domain.settings.model.preferences.theme.UiStyleTest" --no-configuration-cache
+
       - name: Prepare Magisk Module
         id: package
         run: |
