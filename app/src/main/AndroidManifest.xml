@@ -52,7 +52,8 @@
         rikka.shizuku.aidl,
         com.xzakota.hyper.notification.focus,
         top.yukonga.miuix.kmp.blur,
-        top.yukonga.miuix.kmp.glass
+        top.yukonga.miuix.kmp.glass,
+        io.github.suqi8.coui.kmp.blur
     " />
 
     <application
