@@ -173,7 +173,8 @@ class AppSettingsRepositoryImpl(
             // OS4 always uses blur; retain the stored preference for OS3 and Material 3.
             useBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 (
-                    (prefs[AppDataStore.UI_USE_MIUIX] == true && prefs[AppDataStore.UI_USE_MIUIX_OS4] == true) ||
+                    (UiStyle.fromStoredValue(prefs[AppDataStore.UI_STYLE], prefs[AppDataStore.UI_USE_MIUIX] ?: false) == UiStyle.MIUIX &&
+                        prefs[AppDataStore.UI_USE_MIUIX_OS4] == true) ||
                         (prefs[AppDataStore.UI_USE_BLUR] ?: true)
                     ),
             predictiveBackAnimation = PredictiveBackAnimation.fromValueOrDefault(
