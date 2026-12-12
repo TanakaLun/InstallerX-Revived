@@ -125,7 +125,7 @@ fun InstallConfirmContent(
                     text = stringResource(R.string.cancel),
                     colors = ButtonDefaults.textButtonColors(
                         color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                        textColor = if (isDynamicColor) COUITheme.colorScheme.onSecondaryContainer else COUITheme.colorScheme.labelPrimary,
+                        textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
                     ),
                     modifier = Modifier.weight(1f),
                 )

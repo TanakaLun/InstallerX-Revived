@@ -137,6 +137,7 @@ fun CouiUpdateDialog(showState: MutableState<Boolean>, onDismiss: () -> Unit) {
                 Card(
                     modifier = Modifier.padding(bottom = 8.dp),
                     colors = CardColors(
+                        pressedColor = COUITheme.colorScheme.cardPressed,
                         color = COUITheme.colorScheme.secondaryVariant,
                         contentColor = COUITheme.colorScheme.labelPrimary,
                     ),
@@ -229,7 +230,7 @@ fun CouiUninstallConfirmationDialog(
                         onClick = onConfirm,
                         text = stringResource(R.string.confirm),
                         colors = ButtonDefaults.textButtonColors(
-                            color = COUITheme.colorScheme.errorContainer,
+                            color = COUITheme.colorScheme.errorTextBg,
                             textColor = COUITheme.colorScheme.error,
                         ),
                     )

@@ -79,7 +79,7 @@ fun WarningCard(isDark: Boolean, message: String) {
             .fillMaxWidth(),
         colors = CardDefaults.defaultColors(
             color = when {
-                isDynamicColor -> COUITheme.colorScheme.errorContainer
+                isDynamicColor -> COUITheme.colorScheme.errorTextBg
                 isDark -> Color(0XFF310808)
                 else -> Color(0xFFF8E2E2)
             },
@@ -93,7 +93,7 @@ fun WarningCard(isDark: Boolean, message: String) {
             Text(
                 text = message,
                 style = COUITheme.textStyles.bodyM,
-                color = if (isDynamicColor) COUITheme.colorScheme.onErrorContainer else Color(0xFFF72727),
+                color = if (isDynamicColor) COUITheme.colorScheme.error else Color(0xFFF72727),
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -175,8 +175,8 @@ fun CouiErrorTextBlock(error: Throwable, modifier: Modifier = Modifier) {
         InstallerTheme.colorScheme
     } else {
         InstallerTheme.colorScheme.copy(
-            errorContainer = COUITheme.colorScheme.errorContainer,
-            onErrorContainer = COUITheme.colorScheme.onErrorContainer,
+            errorContainer = COUITheme.colorScheme.errorTextBg,
+            onErrorContainer = COUITheme.colorScheme.error,
         )
     }
     val cardBackgroundColor = scheme.errorContainer
@@ -185,6 +185,7 @@ fun CouiErrorTextBlock(error: Throwable, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         colors = CardColors(
+                        pressedColor = COUITheme.colorScheme.cardPressed,
             color = cardBackgroundColor,
             contentColor = contentColor,
         ),

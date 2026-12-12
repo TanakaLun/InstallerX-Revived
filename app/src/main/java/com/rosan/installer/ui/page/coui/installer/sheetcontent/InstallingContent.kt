@@ -83,7 +83,7 @@ fun InstallingContent(
 
         // Dynamic content color based on progress fill
         val contentColor = if (animatedProgress < 0.45f) {
-            if (isDynamicColor) COUITheme.colorScheme.onSecondaryContainer else COUITheme.colorScheme.labelPrimary
+            if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary
         } else {
             COUITheme.colorScheme.onPrimary
         }

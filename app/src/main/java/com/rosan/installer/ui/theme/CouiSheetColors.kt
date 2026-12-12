@@ -19,6 +19,7 @@ fun couiSheetCardColor(): Color = if (isDynamicColor) {
 
 @Composable
 fun couiSheetCardColors(contentColor: Color = COUITheme.colorScheme.labelPrimary): CardColors = CardColors(
+    pressedColor = COUITheme.colorScheme.cardPressed,
     color = couiSheetCardColor(),
     contentColor = contentColor,
 )

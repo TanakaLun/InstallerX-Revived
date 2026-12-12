@@ -113,7 +113,7 @@ fun InstallModuleContent(
                     .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
                 colors = ButtonDefaults.textButtonColors(
                     color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) COUITheme.colorScheme.onSecondaryContainer else COUITheme.colorScheme.labelPrimary,
+                    textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
                 ),
             )
         } else {

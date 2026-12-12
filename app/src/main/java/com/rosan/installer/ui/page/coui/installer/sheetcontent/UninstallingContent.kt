@@ -56,7 +56,7 @@ fun UninstallingContent(
             onClick = {},
             colors = ButtonDefaults.buttonColors(
                 disabledColor = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                disabledContentColor = if (isDynamicColor) COUITheme.colorScheme.onSecondaryContainer else COUITheme.colorScheme.labelPrimary,
+                disabledContentColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
             ),
             modifier = Modifier
                 .fillMaxWidth()

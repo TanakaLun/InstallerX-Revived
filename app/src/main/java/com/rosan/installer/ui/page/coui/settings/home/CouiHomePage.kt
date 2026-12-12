@@ -258,7 +258,7 @@ private fun CouiStatusGrid(
         }
     } else {
         when {
-            isDynamicColor -> COUITheme.colorScheme.errorContainer
+            isDynamicColor -> COUITheme.colorScheme.errorTextBg
             InstallerTheme.isDark -> Color(0xFF381A1A)
             else -> Color(0xFFFAEEEE)
         }
@@ -267,9 +267,9 @@ private fun CouiStatusGrid(
     // 2. Calculate text content color
     // Use proper Material 3 on-container colors for dynamic, and fallback to onSurface (black/white) for hardcoded
     val textContentColor = if (isActive) {
-        if (isDynamicColor) COUITheme.colorScheme.onSecondaryContainer else COUITheme.colorScheme.labelPrimary
+        if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary
     } else {
-        if (isDynamicColor) COUITheme.colorScheme.onErrorContainer else COUITheme.colorScheme.labelPrimary
+        if (isDynamicColor) COUITheme.colorScheme.error else COUITheme.colorScheme.labelPrimary
     }
 
     // 3. Derive description text color with slight transparency for hierarchy
