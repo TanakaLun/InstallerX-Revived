@@ -2,6 +2,7 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.activity
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.app.Activity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,7 +34,7 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
     }
 
     InstallerTheme(
-        useMiuix = uiState.useMiuix,
+        uiStyle = uiState.uiStyle,
         useMiuixOs4 = false, // Do not use OS4 style in installation
         themeMode = uiState.themeMode,
         paletteStyle = uiState.paletteStyle,
@@ -43,7 +44,9 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
         seedColor = androidx.compose.ui.graphics.Color(uiState.seedColor),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            if (uiState.useMiuix) {
+            if (uiState.uiStyle == UiStyle.COUI) {
+                com.rosan.installer.ui.page.coui.installer.CouiInstallerPage(session)
+            } else if (uiState.uiStyle == UiStyle.MIUIX) {
                 MiuixInstallerPage(session)
             } else {
                 InstallerPage(session)

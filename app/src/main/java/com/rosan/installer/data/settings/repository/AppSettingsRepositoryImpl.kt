@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.data.settings.repository
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.os.Build
 import androidx.datastore.preferences.core.Preferences
 import com.rosan.installer.core.env.AppConfig
@@ -94,6 +95,7 @@ class AppSettingsRepositoryImpl(
                 isSessionInstallSupported = capabilityProvider.isSessionInstallSupported,
             ),
             showMiuixUI = prefs[AppDataStore.UI_USE_MIUIX] ?: false,
+            uiStyle = UiStyle.fromStoredValue(prefs[AppDataStore.UI_STYLE], prefs[AppDataStore.UI_USE_MIUIX] ?: false),
             preferSystemIcon = prefs[AppDataStore.PREFER_SYSTEM_ICON_FOR_INSTALL] ?: false,
             showLauncherIcon = prefs[AppDataStore.SHOW_LAUNCHER_ICON] ?: true,
             userSetLSPosedActive = prefs[AppDataStore.USER_SET_LSPOSED_ACTIVE] ?: false,
@@ -223,6 +225,7 @@ class AppSettingsRepositoryImpl(
     override suspend fun updateUninstallFlags(transform: (Int) -> Int) = appDataStore.updateUninstallFlags(transform)
 
     private fun stringKey(setting: StringSetting): Preferences.Key<String> = when (setting) {
+        StringSetting.UiStyle -> AppDataStore.UI_STYLE
         StringSetting.ThemeMode -> AppDataStore.THEME_MODE
         StringSetting.ThemePaletteStyle -> AppDataStore.THEME_PALETTE_STYLE
         StringSetting.ThemeColorSpec -> AppDataStore.THEME_COLOR_SPEC

@@ -69,7 +69,7 @@ class ThemeSettingsViewModel(
             }
 
         ThemeSettingsState(
-            showMiuixUI = prefs.showMiuixUI,
+            uiStyle = prefs.uiStyle,
             useBlur = prefs.useBlur,
             themeMode = prefs.themeMode,
             useAmoled = prefs.useAmoled,
@@ -96,8 +96,8 @@ class ThemeSettingsViewModel(
 
     fun dispatch(action: ThemeSettingsAction) {
         when (action) {
-            is ThemeSettingsAction.ChangeUseMiuix -> viewModelScope.launch {
-                updateSetting(BooleanSetting.UiUseMiuix, action.useMiuix)
+            is ThemeSettingsAction.SetUiStyle -> viewModelScope.launch {
+                updateSetting(StringSetting.UiStyle, action.style.name)
             }
 
             is ThemeSettingsAction.SetUseBlur -> viewModelScope.launch { updateSetting(BooleanSetting.UiUseBlur, action.enable) }

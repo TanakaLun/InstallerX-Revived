@@ -2,6 +2,8 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.miuix.settings.preferred.theme
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
+import com.rosan.installer.ui.theme.titleRes
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
@@ -134,9 +136,9 @@ fun MiuixThemeSettingsPage(
                                 .padding(bottom = 12.dp),
                         ) {
                             MiuixThemeEngineWidget(
-                                currentThemeIsMiuix = uiState.showMiuixUI,
-                                onThemeChange = { useMiuix ->
-                                    viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(useMiuix))
+                                currentStyle = uiState.uiStyle,
+                                onThemeChange = { style ->
+                                    viewModel.dispatch(ThemeSettingsAction.SetUiStyle(style))
                                 },
                             )
                             if (supportsOs4) {
@@ -503,47 +505,17 @@ private fun MiuixOsVersionWidget(
 @Composable
 private fun MiuixThemeEngineWidget(
     modifier: Modifier = Modifier,
-    currentThemeIsMiuix: Boolean,
-    onThemeChange: (Boolean) -> Unit,
+    currentStyle: UiStyle,
+    onThemeChange: (UiStyle) -> Unit,
 ) {
-    val context = LocalContext.current
-
-    val themeOptions = remember {
-        mapOf(
-            true to R.string.theme_settings_miuix_ui, // Key = true -> MIUIX UI string resource
-            false to R.string.theme_settings_google_ui, // Key = false -> Google UI string resource
-        )
-    }
-
-    // Convert map entries to List<DropdownItem> for WindowSpinnerPreference.
-    // Ensure the order matches the keys: index 0 = true, index 1 = false.
-    val spinnerEntries = remember(themeOptions) {
-        themeOptions.entries.sortedByDescending { it.key }.map { entry ->
-            DropdownItem(
-                title = context.getString(entry.value),
-            )
-        }
-    }
-
-    // Determine selected index based on currentThemeIsMiuix state.
-    // Index 0 corresponds to true (MIUIX), Index 1 corresponds to false (Google).
-    val selectedIndex = remember(currentThemeIsMiuix) {
-        if (currentThemeIsMiuix) 0 else 1
-    }
-
+    val styles = UiStyle.entries
+    val items = styles.map { DropdownItem(title = stringResource(it.titleRes)) }
     InstallerMiuixSpinnerPreference(
         modifier = modifier,
-        title = stringResource(id = R.string.theme_settings_ui_engine),
-        // summary = spinnerEntries[selectedIndex].title,
-        items = spinnerEntries,
-        selectedIndex = selectedIndex,
-        onSelectedIndexChange = { newIndex ->
-            // Convert index back to boolean key (0 -> true, 1 -> false)
-            val newModeIsMiuix = themeOptions.keys.sortedDescending().elementAt(newIndex)
-            if (currentThemeIsMiuix != newModeIsMiuix) {
-                onThemeChange(newModeIsMiuix)
-            }
-        },
+        title = stringResource(R.string.theme_settings_ui_engine),
+        items = items,
+        selectedIndex = styles.indexOf(currentStyle),
+        onSelectedIndexChange = { onThemeChange(styles[it]) },
     )
 }
 

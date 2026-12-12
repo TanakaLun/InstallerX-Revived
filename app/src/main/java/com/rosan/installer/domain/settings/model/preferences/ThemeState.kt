@@ -1,5 +1,6 @@
 package com.rosan.installer.domain.settings.model.preferences
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.os.Build
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
@@ -10,7 +11,7 @@ import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
  */
 data class ThemeState(
     val isLoaded: Boolean = false,
-    val useMiuix: Boolean = false,
+    val uiStyle: UiStyle = UiStyle.MATERIAL,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useAmoled: Boolean = false,
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,

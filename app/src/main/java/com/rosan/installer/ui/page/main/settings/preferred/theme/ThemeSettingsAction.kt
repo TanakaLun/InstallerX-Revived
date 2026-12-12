@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.main.settings.preferred.theme
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import androidx.compose.ui.graphics.Color
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
@@ -10,7 +11,7 @@ import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpe
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
 
 sealed interface ThemeSettingsAction {
-    data class ChangeUseMiuix(val useMiuix: Boolean) : ThemeSettingsAction
+    data class SetUiStyle(val style: UiStyle) : ThemeSettingsAction
     data class SetUseBlur(val enable: Boolean) : ThemeSettingsAction
     data class SetThemeMode(val mode: ThemeMode) : ThemeSettingsAction
     data class SetUseAmoled(val use: Boolean) : ThemeSettingsAction

@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.main.settings.preferred.theme
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.os.Build
 import androidx.compose.ui.graphics.Color
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
@@ -13,7 +14,7 @@ import com.rosan.installer.ui.theme.material.PresetColors
 import com.rosan.installer.ui.theme.material.RawColor
 
 data class ThemeSettingsState(
-    val showMiuixUI: Boolean = false,
+    val uiStyle: UiStyle = UiStyle.MATERIAL,
     val useBlur: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val useAmoled: Boolean = false,

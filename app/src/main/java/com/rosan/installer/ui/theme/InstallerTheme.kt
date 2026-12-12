@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.theme
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -86,7 +87,8 @@ object InstallerTheme {
 
 @Composable
 fun InstallerTheme(
-    useMiuix: Boolean,
+    uiStyle: UiStyle,
+
     themeMode: ThemeMode,
     paletteStyle: PaletteStyle,
     colorSpec: ThemeColorSpec,
@@ -97,6 +99,7 @@ fun InstallerTheme(
     useMiuixOs4: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val useMiuix = uiStyle == UiStyle.MIUIX
     val preservedContent = remember {
         movableContentOf<@Composable () -> Unit> { targetContent ->
             targetContent()
@@ -157,7 +160,20 @@ fun InstallerTheme(
             NavigationBarContrastHandler()
         }
 
-        if (useMiuix) {
+        if (uiStyle == UiStyle.COUI) {
+            InstallerCouiTheme(
+                darkTheme = isDark,
+                themeMode = themeMode,
+                useMiuixMonet = useMiuixMonet,
+                useDynamicColor = useDynamicColor,
+                seedColor = seedColor,
+                paletteStyle = paletteStyle,
+                colorSpec = colorSpec,
+                useAmoled = useAmoled,
+            ) {
+                preservedContent(content)
+            }
+        } else if (useMiuix) {
             InstallerMiuixTheme(
                 darkTheme = isDark,
                 themeMode = themeMode,

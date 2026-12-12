@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.activity
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -77,7 +78,7 @@ class SettingsActivity :
                 LocalWindowLayoutInfo provides layoutInfo,
             ) {
                 InstallerTheme(
-                    useMiuix = uiState.useMiuix,
+                    uiStyle = uiState.uiStyle,
                     useMiuixOs4 = uiState.useMiuixOs4,
                     themeMode = uiState.themeMode,
                     paletteStyle = uiState.paletteStyle,
@@ -93,12 +94,14 @@ class SettingsActivity :
                     // frame, which crashes with "Could not resolve state for movable content".
                     InstallerMiuixComponentHost(
                         useOs4 = InstallerTheme.useMiuixOs4,
-                        useBlur = uiState.useMiuix && uiState.useBlur,
+                        useBlur = (uiState.uiStyle == UiStyle.MIUIX) && uiState.useBlur,
                         modifier = Modifier.fillMaxSize(),
                         // The Box below paints the themed background, so skip the Scaffold's overdraw.
                         containerColor = Color.Transparent,
                     ) { scope ->
-                        val backgroundColor = if (uiState.useMiuix) {
+                        val backgroundColor = if (uiState.uiStyle == UiStyle.COUI) {
+                            io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme.backgroundWithCard
+                        } else if (uiState.uiStyle == UiStyle.MIUIX) {
                             MiuixTheme.colorScheme.surface
                         } else {
                             MaterialTheme.colorScheme.surfaceContainer

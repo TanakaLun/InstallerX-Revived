@@ -4,6 +4,9 @@
 
 package com.rosan.installer.ui.page.main.settings.preferred.theme
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
+import com.rosan.installer.ui.theme.titleRes
+import com.rosan.installer.ui.theme.descriptionRes
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -176,37 +179,16 @@ fun ThemeSettingsPage(viewModel: ThemeSettingsViewModel = koinViewModel()) {
                 SegmentedColumn(
                     title = stringResource(R.string.theme_settings_ui_style),
                 ) {
-                    // Option 1: Google UI
-                    item {
-                        val selected = !uiState.showMiuixUI
-                        val onClick = {
-                            if (uiState.showMiuixUI) {
-                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(false))
-                            }
+                    UiStyle.entries.forEach { style ->
+                        item {
+                            RadioButtonWidget(
+                                title = stringResource(style.titleRes),
+                                description = stringResource(style.descriptionRes),
+                                iconPlaceholder = false,
+                                selected = uiState.uiStyle == style,
+                                onClick = { viewModel.dispatch(ThemeSettingsAction.SetUiStyle(style)) },
+                            )
                         }
-                        RadioButtonWidget(
-                            title = stringResource(R.string.theme_settings_google_ui),
-                            description = stringResource(R.string.theme_settings_google_ui_desc),
-                            iconPlaceholder = false,
-                            selected = selected,
-                            onClick = onClick,
-                        )
-                    }
-                    // Option 2: MIUIX UI
-                    item {
-                        val selected = uiState.showMiuixUI
-                        val onClick = {
-                            if (!uiState.showMiuixUI) {
-                                viewModel.dispatch(ThemeSettingsAction.ChangeUseMiuix(true))
-                            }
-                        }
-                        RadioButtonWidget(
-                            title = stringResource(R.string.theme_settings_miuix_ui),
-                            description = stringResource(R.string.theme_settings_miuix_ui_desc),
-                            iconPlaceholder = false,
-                            selected = selected,
-                            onClick = onClick,
-                        )
                     }
                     // Option 3: Floating Bottom Bar
                     item {

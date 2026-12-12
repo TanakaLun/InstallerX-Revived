@@ -2,6 +2,21 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.navigation
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
+import com.rosan.installer.ui.page.coui.settings.config.apply.CouiApplyPage
+import com.rosan.installer.ui.page.coui.settings.config.edit.CouiEditPage
+import com.rosan.installer.ui.page.coui.settings.home.installer.CouiDefaultInstallerPage
+import com.rosan.installer.ui.page.coui.settings.home.priv.CouiPrivPage
+import com.rosan.installer.ui.page.coui.settings.preferred.about.CouiAboutPage
+import com.rosan.installer.ui.page.coui.settings.preferred.about.ossLicensePage.CouiOpenSourceLicensePage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.CouiInstallerGlobalSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.authorizer.CouiAuthorizerCustPage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.dialog.CouiDialogSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.installer.notification.CouiNotificationSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.lab.CouiLabPage
+import com.rosan.installer.ui.page.coui.settings.preferred.network.CouiNetworkPage
+import com.rosan.installer.ui.page.coui.settings.preferred.theme.CouiThemeSettingsPage
+import com.rosan.installer.ui.page.coui.settings.preferred.uninstaller.CouiUninstallerGlobalSettingsPage
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +88,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
         val roundAllCorners = uiState.predictiveBackAnimation == PredictiveBackAnimation.AOSP ||
             uiState.predictiveBackAnimation == PredictiveBackAnimation.Scale ||
             uiState.predictiveBackAnimation == PredictiveBackAnimation.Classic
-        val backdropColor = if (uiState.useMiuix) {
+        val backdropColor = if (uiState.uiStyle == UiStyle.COUI) {
+            io.github.suqi8.coui.kmp.theme.COUITheme.colorScheme.backgroundWithCard
+        } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
             MiuixTheme.colorScheme.surface
         } else {
             MaterialTheme.colorScheme.surfaceContainer
@@ -109,7 +126,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
         ) {
             entry<Route.Main> {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiMainPageWrapper(uiState, sharedViewModel)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixMainPageWrapper(uiState, sharedViewModel)
                     } else {
                         Material3MainPageWrapper(uiState, sharedViewModel)
@@ -119,7 +138,12 @@ fun InstallerNavContainer(uiState: ThemeState) {
             entry<Route.EditConfig>(swipeDismiss = NavSwipeDirection.None) { key ->
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
                     val id = key.id
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiEditPage(
+                            id = if (id != -1L) id else null,
+                            useBlur = useBlur,
+                        )
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixEditPage(
                             id = if (id != -1L) id else null,
                             useBlur = useBlur,
@@ -135,7 +159,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             entry<Route.ApplyConfig>(swipeDismiss = swipeBackDirection) { key ->
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
                     val id = key.id
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiApplyPage(id, useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixApplyPage(id, useBlur)
                     } else {
                         ApplyPage(id, useBlur)
@@ -144,7 +170,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.About>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiAboutPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixAboutPage(useBlur)
                     } else {
                         AboutPage(useBlur)
@@ -153,7 +181,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.OpenSourceLicense>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiOpenSourceLicensePage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixOpenSourceLicensePage(useBlur)
                     } else {
                         OpenSourceLicensePage(useBlur)
@@ -162,7 +192,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.Theme>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiThemeSettingsPage()
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixThemeSettingsPage()
                     } else {
                         ThemeSettingsPage()
@@ -171,7 +203,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.Network>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiNetworkPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixNetworkPage(useBlur)
                     } else {
                         NetworkPage(useBlur)
@@ -180,7 +214,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.InstallerGlobal>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiInstallerGlobalSettingsPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixInstallerGlobalSettingsPage(useBlur)
                     } else {
                         InstallerGlobalSettingsPage(useBlur)
@@ -189,7 +225,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.AuthorizerCust>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiAuthorizerCustPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixAuthorizerCustPage(useBlur)
                     } else {
                         AuthorizerCustPage(useBlur)
@@ -198,7 +236,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.DialogSettings>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiDialogSettingsPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixDialogSettingsPage(useBlur)
                     } else {
                         DialogSettingsPage(useBlur)
@@ -207,7 +247,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.NotificationSettings>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiNotificationSettingsPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixNotificationSettingsPage(useBlur)
                     } else {
                         NotificationSettingsPage(useBlur)
@@ -216,7 +258,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.UninstallerGlobal>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiUninstallerGlobalSettingsPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixUninstallerGlobalSettingsPage(useBlur)
                     } else {
                         UninstallerGlobalSettingsPage(useBlur)
@@ -225,7 +269,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.Lab>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiLabPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixLabPage(useBlur)
                     } else {
                         LabPage(useBlur)
@@ -234,7 +280,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.DefaultInstaller>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiDefaultInstallerPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixDefaultInstallerPage(useBlur)
                     } else {
                         DefaultInstallerPage(useBlur)
@@ -243,7 +291,9 @@ fun InstallerNavContainer(uiState: ThemeState) {
             }
             entry<Route.Priv>(swipeDismiss = swipeBackDirection) {
                 InstallerNavEntry(interceptPredictiveBack, onBack) {
-                    if (uiState.useMiuix) {
+                    if (uiState.uiStyle == UiStyle.COUI) {
+                        CouiPrivPage(useBlur)
+                    } else if ((uiState.uiStyle == UiStyle.MIUIX)) {
                         MiuixPrivPage(useBlur)
                     } else {
                         PrivPage(useBlur)

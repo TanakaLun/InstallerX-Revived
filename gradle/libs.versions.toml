@@ -27,6 +27,7 @@ aboutLibraries = "15.3.0"
 appiconloader = "1.5.0"
 androidx-annotation = "1.11.0"
 timber = "5.0.1"
+coui = "2.1.0"
 miuix = "0.9.4-9d4b9c85-SNAPSHOT"
 okhttp = "5.5.1"
 monetcompat = "0.4.1"
@@ -157,3 +158,9 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmarkMacroJunit4" }
 androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+
+# ColorOS UI (independent of Miuix)
+coui-ui = { module = "io.github.suqi8.coui.kmp:coui-ui-android", version.ref = "coui" }
+coui-preference = { module = "io.github.suqi8.coui.kmp:coui-preference-android", version.ref = "coui" }
+coui-icons = { module = "io.github.suqi8.coui.kmp:coui-icons-android", version.ref = "coui" }
+coui-blur = { module = "io.github.suqi8.coui.kmp:coui-blur-android", version.ref = "coui" }

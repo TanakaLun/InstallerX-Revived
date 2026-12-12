@@ -50,7 +50,7 @@ class ThemeStateProviderImpl(appSettingsRepo: AppSettingsRepository, appScope: C
 
         ThemeState(
             isLoaded = true,
-            useMiuix = prefs.showMiuixUI,
+            uiStyle = prefs.uiStyle,
             themeMode = prefs.themeMode,
             useAmoled = prefs.useAmoled,
             paletteStyle = prefs.paletteStyle,

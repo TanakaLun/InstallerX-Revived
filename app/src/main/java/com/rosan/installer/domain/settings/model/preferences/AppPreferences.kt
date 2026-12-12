@@ -2,6 +2,7 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.domain.settings.model.preferences
 
+import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
 import com.rosan.installer.domain.settings.model.app.NamedPackage
 import com.rosan.installer.domain.settings.model.app.SharedUid
 import com.rosan.installer.domain.settings.model.config.Authorizer
@@ -45,6 +46,7 @@ data class AppPreferences(
     val tryMultipleAuthorizersOnInstall: Boolean,
     val smartAuthorizerCandidates: List<SmartAuthorizerCandidate>,
     val showMiuixUI: Boolean,
+    val uiStyle: UiStyle = if (showMiuixUI) UiStyle.MIUIX else UiStyle.MATERIAL,
     val preferSystemIcon: Boolean,
     val showLauncherIcon: Boolean,
     val userSetLSPosedActive: Boolean,

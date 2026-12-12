@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="theme_settings_coui_ui">COUI</string>
+    <string name="theme_settings_coui_ui_desc">采用 COUI 组件的 ColorOS 风格界面</string>
+</resources>
