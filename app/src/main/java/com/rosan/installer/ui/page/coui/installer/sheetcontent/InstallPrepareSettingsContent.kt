@@ -36,7 +36,7 @@ fun PrepareSettingsContent(viewModel: InstallerViewModel) {
     val config = uiState.config
 
     BackHandler {
-        viewModel.dispatch(InstallerViewAction.HideCouiSheetRightActionSettings)
+        viewModel.dispatch(InstallerViewAction.HideMiuixSheetRightActionSettings)
     }
 
     Column(

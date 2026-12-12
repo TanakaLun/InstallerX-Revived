@@ -519,7 +519,7 @@ fun InstallPrepareContent(
                             title = stringResource(R.string.permission_list),
                             description = stringResource(R.string.permission_list_desc),
                             // insideMargin = PaddingValues(12.dp),
-                            onClick = { viewModel.dispatch(InstallerViewAction.ShowCouiPermissionList) },
+                            onClick = { viewModel.dispatch(InstallerViewAction.ShowMiuixPermissionList) },
                         )
                     }
 

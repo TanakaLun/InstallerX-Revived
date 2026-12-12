@@ -102,8 +102,8 @@ fun CouiInstallerPage(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val stage = uiState.stage
     val settings = uiState.viewSettings
-    val showSettings = uiState.showCouiSheetRightActionSettings
-    val showPermissions = uiState.showCouiPermissionList
+    val showSettings = uiState.showMiuixSheetRightActionSettings
+    val showPermissions = uiState.showMiuixPermissionList
     val temporarySeedColor = uiState.seedColor
     val currentPackageName = uiState.currentPackageName
     val displayIcons = uiState.displayIcons
@@ -353,9 +353,9 @@ fun CouiInstallerPage(
                                 iconTint = COUITheme.colorScheme.labelPrimary,
                                 onClick = {
                                     if (showSettings) {
-                                        viewModel.dispatch(InstallerViewAction.HideCouiSheetRightActionSettings)
+                                        viewModel.dispatch(InstallerViewAction.HideMiuixSheetRightActionSettings)
                                     } else if (showPermissions) {
-                                        viewModel.dispatch(InstallerViewAction.HideCouiPermissionList)
+                                        viewModel.dispatch(InstallerViewAction.HideMiuixPermissionList)
                                     } else if (preparedFromTypeChoice) {
                                         backToTypeChoice()
                                     } else {
@@ -383,7 +383,7 @@ fun CouiInstallerPage(
                         is InstallerStage.InstallPrepare -> {
                             if (!showSettings && !showPermissions) {
                                 IconButton(onClick = {
-                                    viewModel.dispatch(InstallerViewAction.ShowCouiSheetRightActionSettings)
+                                    viewModel.dispatch(InstallerViewAction.ShowMiuixSheetRightActionSettings)
                                 }) {
                                     Icon(
                                         imageVector = AppMiuixIcons.Settings,
@@ -604,7 +604,7 @@ fun CouiInstallerPage(
                                     "permissions" -> {
                                         InstallPreparePermissionContent(
                                             viewModel = viewModel,
-                                            onBack = { viewModel.dispatch(InstallerViewAction.HideCouiPermissionList) },
+                                            onBack = { viewModel.dispatch(InstallerViewAction.HideMiuixPermissionList) },
                                         )
                                     }
 

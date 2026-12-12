@@ -140,17 +140,6 @@ fun COUIThemeSettingsPage(
                                     viewModel.dispatch(ThemeSettingsAction.SetUiStyle(style))
                                 },
                             )
-                            
-                            if (!useOs4) {
-                                CouiSwitchWidget(
-                                    title = stringResource(R.string.theme_settings_use_apple_floating_bar),
-                                    description = stringResource(R.string.theme_settings_use_apple_floating_bar_desc),
-                                    checked = uiState.useAppleFloatingBar,
-                                    onCheckedChange = {
-                                        viewModel.dispatch(ThemeSettingsAction.SetUseAppleFloatingBar(it))
-                                    },
-                                )
-                            }
                         }
                     }
                     item { SmallTitle(stringResource(R.string.theme_settings_coui_ui)) }
