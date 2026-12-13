@@ -72,8 +72,6 @@ import com.rosan.installer.ui.page.main.widget.util.InstallerEventCollector
 import com.rosan.installer.ui.theme.InstallerCouiTheme
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalInstallerColorScheme
-import com.rosan.installer.ui.theme.couiSheetColorDark
-import com.rosan.installer.ui.theme.couiSheetColorLight
 import com.rosan.installer.ui.theme.material.dynamicColorScheme
 import com.rosan.installer.ui.util.WindowBlurEffect
 import com.rosan.installer.ui.util.getSupportTitle
@@ -83,7 +81,6 @@ import io.github.suqi8.coui.kmp.basic.ListPopupColumn
 import io.github.suqi8.coui.kmp.basic.ListPopupDefaults
 import io.github.suqi8.coui.kmp.basic.PopupPositionProvider
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 import io.github.suqi8.coui.kmp.window.WindowBottomSheet
 import io.github.suqi8.coui.kmp.window.WindowListPopup
 import org.koin.androidx.compose.koinViewModel
@@ -260,13 +257,6 @@ fun CouiInstallerPage(
         ) {
             WindowBottomSheet(
                 show = showBottomSheet.value, // Always true as long as this page is composed.
-                backgroundColor = if (isDynamicColor) {
-                    COUITheme.colorScheme.cardPressed
-                } else if (isDark) {
-                    couiSheetColorDark
-                } else {
-                    couiSheetColorLight
-                },
                 startAction = {
                     when (stage) {
                         is InstallerStage.Preparing,

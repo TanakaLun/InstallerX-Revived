@@ -4,14 +4,12 @@ package com.rosan.installer.ui.page.coui.installer.sheetcontent
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -19,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.res.stringResource
@@ -27,17 +24,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rosan.installer.R
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.KeyEventBlocker
 import com.rosan.installer.ui.util.isGestureNavigation
-import io.github.suqi8.coui.kmp.basic.Button
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
+import io.github.suqi8.coui.kmp.basic.LoadingButton
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 
 /**
  * A Composable that displays the real-time output of a module installation process.
@@ -82,7 +76,7 @@ fun InstallModuleContent(
                 .fillMaxWidth()
                 .heightIn(min = 300.dp)
                 .weight(1f, fill = false),
-            colors = couiSheetCardColors(),
+            colors = couiInstallerSheetCardColors(),
         ) {
             LazyColumn(
                 state = lazyListState,
@@ -94,7 +88,7 @@ fun InstallModuleContent(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp,
                         // Color-code the output: lines starting with "ERROR:" will be red.
-                        color = if (line.startsWith("ERROR:")) Color.Red else COUITheme.colorScheme.labelPrimary,
+                        color = if (line.startsWith("ERROR:")) COUITheme.colorScheme.error else COUITheme.colorScheme.labelPrimary,
                     )
                 }
             }
@@ -111,29 +105,19 @@ fun InstallModuleContent(
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                ),
             )
         } else {
-            Button(
+            LoadingButton(
+                text = stringResource(R.string.installer_installing),
+                loadingText = stringResource(R.string.installer_installing),
+                isLoading = true,
                 enabled = false,
                 onClick = {},
-                colors = ButtonDefaults.buttonColors(
-                    color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(top = 24.dp, bottom = if (isGestureNavigation()) 24.dp else 0.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    InfiniteProgressIndicator()
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Text(text = stringResource(R.string.installer_installing))
-                }
-            }
+            )
         }
     }
 }

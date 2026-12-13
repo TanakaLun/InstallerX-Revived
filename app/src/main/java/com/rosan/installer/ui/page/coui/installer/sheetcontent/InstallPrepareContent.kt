@@ -65,7 +65,7 @@ import com.rosan.installer.ui.page.main.installer.InstallerViewAction
 import com.rosan.installer.ui.page.main.installer.InstallerViewModel
 import com.rosan.installer.ui.page.main.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.page.main.installer.mapper.InstallStateUiMapper
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.formatSize
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.toast
@@ -76,7 +76,6 @@ import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -141,7 +140,7 @@ fun InstallPrepareContent(
     val isSplitUpdateMode = (isBundleSplitUpdate || isPureSplit) && currentPackage.installedAppInfo != null
 
     val primaryColor = COUITheme.colorScheme.primary
-    val errorColor = MaterialTheme.colorScheme.error
+    val errorColor = COUITheme.colorScheme.error
 
     val tagDowngrade = stringResource(R.string.tag_downgrade)
     val downgradeWarning = stringResource(R.string.installer_prepare_type_downgrade)
@@ -374,7 +373,7 @@ fun InstallPrepareContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 6.dp),
-                colors = couiSheetCardColors(),
+                colors = couiInstallerSheetCardColors(),
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -511,7 +510,7 @@ fun InstallPrepareContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
-                    colors = couiSheetCardColors(),
+                    colors = couiInstallerSheetCardColors(),
                 ) {
                     // Permissions List
                     if (rawBaseEntity?.permissions?.isNotEmpty() == true) {
@@ -596,7 +595,7 @@ fun InstallPrepareContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
-                    colors = couiSheetCardColors(),
+                    colors = couiInstallerSheetCardColors(),
                 ) {
                     if (settings.labShowFilePath) {
                         // Safely extract the source path
@@ -703,20 +702,12 @@ fun InstallPrepareContent(
                     TextButton(
                         onClick = { isExpanded = !isExpanded },
                         text = if (isExpanded) stringResource(R.string.collapse) else stringResource(R.string.more),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                            textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                        ),
                         modifier = Modifier.weight(1f),
                     )
                 } else {
                     TextButton(
                         onClick = onCancel,
                         text = stringResource(R.string.cancel),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                            textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                        ),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -808,7 +799,6 @@ private fun SdkInfoRow(
             if (showComparison) {
                 // val isDowngrade = newSdkInt < oldSdkInt
                 // val isIncompatible = type == "min" && newSdkInt > Build.VERSION.SDK_INT
-                // val color = if (isDowngrade || isIncompatible) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
 
                 val oldText = when {
                     isUninstalled -> stringResource(R.string.old_version_uninstalled)
@@ -830,7 +820,7 @@ private fun SdkInfoRow(
                 Text(text = newSdk/*, color = color*/, style = COUITheme.textStyles.bodyM)
             } else {
                 val isIncompatible = type == "min" && newSdkInt != null && newSdkInt > Build.VERSION.SDK_INT
-                val color = if (isIncompatible) MaterialTheme.colorScheme.error else Color.Unspecified
+                val color = if (isIncompatible) COUITheme.colorScheme.error else Color.Unspecified
 
                 Text(text = newSdk, color = color, style = COUITheme.textStyles.bodyM)
             }

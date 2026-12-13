@@ -2,7 +2,6 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.coui.installer.sheetcontent
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,7 +24,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.session.model.InstallResult
 import com.rosan.installer.ui.icons.AppMiuixIcons
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.help
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
@@ -103,7 +100,7 @@ private fun CouiResultItemCard(result: InstallResult) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = couiSheetCardColors(),
+        colors = couiInstallerSheetCardColors(),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -152,8 +149,7 @@ private fun CouiSuccessRow() {
 
 @Composable
 private fun CouiCompletedErrorCardContent(error: Throwable, modifier: Modifier = Modifier) {
-    val isDark = isSystemInDarkTheme()
-    val contentColor = if (isDark) COUITheme.colorScheme.labelPrimary else Color(0xFF601A15)
+    val contentColor = COUITheme.colorScheme.error
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -180,7 +176,7 @@ private fun CouiCompletedErrorCardContent(error: Throwable, modifier: Modifier =
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 0.dp),
-            color = MaterialTheme.colorScheme.outline,
+            color = COUITheme.colorScheme.divider,
         )
 
         Text(

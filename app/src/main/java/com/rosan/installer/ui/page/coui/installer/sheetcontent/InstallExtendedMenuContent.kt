@@ -20,7 +20,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +37,7 @@ import com.rosan.installer.ui.page.main.installer.components.rememberInstallOpti
 import com.rosan.installer.ui.page.main.installer.dialog.ExtendedMenuEntity
 import com.rosan.installer.ui.page.main.installer.dialog.ExtendedMenuItemEntity
 import com.rosan.installer.ui.page.main.installer.dialog.inner.InstallExtendedMenuAction
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
@@ -182,7 +181,7 @@ private fun ExtendedMenuLazyList(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = couiSheetCardColors(),
+        colors = couiInstallerSheetCardColors(),
     ) {
         LazyColumn(
             modifier = Modifier

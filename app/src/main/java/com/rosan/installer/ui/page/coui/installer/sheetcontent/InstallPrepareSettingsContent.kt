@@ -23,7 +23,7 @@ import com.rosan.installer.ui.page.coui.widgets.CouiInstallerTipCard
 import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
 import com.rosan.installer.ui.page.main.installer.InstallerViewAction
 import com.rosan.installer.ui.page.main.installer.InstallerViewModel
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import io.github.suqi8.coui.kmp.basic.Card
 
@@ -48,7 +48,7 @@ fun PrepareSettingsContent(viewModel: InstallerViewModel) {
         CouiInstallerTipCard(stringResource(R.string.installer_temp_settings_tip))
         Card(
             modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
-            colors = couiSheetCardColors(),
+            colors = couiInstallerSheetCardColors(),
         ) {
             CouiSwitchWidget(
                 title = stringResource(R.string.config_display_sdk_version),
@@ -95,7 +95,7 @@ fun PrepareSettingsContent(viewModel: InstallerViewModel) {
         }
         Card(
             modifier = Modifier.padding(bottom = 6.dp),
-            colors = couiSheetCardColors(),
+            colors = couiInstallerSheetCardColors(),
         ) {
             CouiSwitchWidget(
                 title = stringResource(R.string.lab_show_apk_path),

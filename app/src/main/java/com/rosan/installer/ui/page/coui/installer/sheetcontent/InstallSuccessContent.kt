@@ -37,7 +37,6 @@ import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -89,10 +88,6 @@ fun InstallSuccessContent(
                 TextButton(
                     text = stringResource(R.string.open_lsposed),
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.textButtonColors(
-                        color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                        textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                    ),
                     onClick = {
                         viewModel.dispatch(InstallerViewAction.PrepareClose)
                         coroutineScope.launch(Dispatchers.IO) {
@@ -127,10 +122,6 @@ fun InstallSuccessContent(
             TextButton(
                 text = stringResource(R.string.finish),
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                ),
                 onClick = onClose,
             )
             if (intent != null) {

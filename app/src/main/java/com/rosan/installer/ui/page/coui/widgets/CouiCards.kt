@@ -12,11 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,7 +34,6 @@ import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Close
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 
 @Composable
 private fun TipCard(
@@ -72,17 +69,13 @@ private fun TipCard(
 }
 
 @Composable
-fun WarningCard(isDark: Boolean, message: String) {
+fun WarningCard(message: String) {
     Card(
         modifier = Modifier
             .padding(horizontal = 0.dp, vertical = 8.dp)
             .fillMaxWidth(),
         colors = CardDefaults.defaultColors(
-            color = when {
-                isDynamicColor -> COUITheme.colorScheme.errorTextBg
-                isDark -> Color(0XFF310808)
-                else -> Color(0xFFF8E2E2)
-            },
+            color = COUITheme.colorScheme.secondaryContainer,
         ),
     ) {
         Row(
@@ -93,7 +86,7 @@ fun WarningCard(isDark: Boolean, message: String) {
             Text(
                 text = message,
                 style = COUITheme.textStyles.bodyM,
-                color = if (isDynamicColor) COUITheme.colorScheme.error else Color(0xFFF72727),
+                color = COUITheme.colorScheme.error,
                 fontWeight = FontWeight.SemiBold,
             )
         }
@@ -205,7 +198,7 @@ fun CouiErrorTextBlock(error: Throwable, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outline,
+                color = COUITheme.colorScheme.divider,
             )
 
             val textToShow = if (AppConfig.isDebug) {

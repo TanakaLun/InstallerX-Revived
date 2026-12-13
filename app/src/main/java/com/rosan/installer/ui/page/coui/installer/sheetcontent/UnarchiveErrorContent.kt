@@ -25,7 +25,6 @@ import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 
 @Composable
 fun UnarchiveErrorContent(
@@ -66,10 +65,6 @@ fun UnarchiveErrorContent(
             TextButton(
                 onClick = onClose,
                 text = stringResource(R.string.close),
-                colors = ButtonDefaults.textButtonColors(
-                    color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                    textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                ),
                 modifier = Modifier.weight(1f),
             )
             if (status.primaryAction != UnarchiveErrorAction.CLOSE) {

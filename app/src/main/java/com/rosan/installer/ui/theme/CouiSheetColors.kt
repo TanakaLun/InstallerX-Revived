@@ -5,6 +5,7 @@ package com.rosan.installer.ui.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import io.github.suqi8.coui.kmp.basic.CardColors
+import io.github.suqi8.coui.kmp.basic.CardDefaults
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 
@@ -22,4 +23,9 @@ fun couiSheetCardColors(contentColor: Color = COUITheme.colorScheme.labelPrimary
     pressedColor = COUITheme.colorScheme.cardPressed,
     color = couiSheetCardColor(),
     contentColor = contentColor,
+)
+
+@Composable
+fun couiInstallerSheetCardColors(): CardColors = CardDefaults.defaultColors(
+    color = COUITheme.colorScheme.secondaryContainer,
 )

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,8 +41,7 @@ import com.rosan.installer.ui.page.coui.widgets.CouiNavigationItemWidget
 import com.rosan.installer.ui.page.coui.widgets.WarningCard
 import com.rosan.installer.ui.page.main.installer.InstallerViewAction
 import com.rosan.installer.ui.page.main.installer.InstallerViewModel
-import com.rosan.installer.ui.theme.InstallerTheme
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.getSupportSubtitle
 import com.rosan.installer.ui.util.isGestureNavigation
 import io.github.suqi8.coui.kmp.basic.BasicComponent
@@ -53,7 +51,6 @@ import io.github.suqi8.coui.kmp.basic.HorizontalDivider
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
 import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
@@ -67,7 +64,6 @@ fun InstallChoiceContent(
     onBackToTypeChoice: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val isDarkMode = InstallerTheme.isDark
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val analysisResults = uiState.analysisResults
     val sourceType = analysisResults.firstOrNull()?.appEntities?.firstOrNull()?.app?.sourceType ?: DataType.NONE
@@ -123,7 +119,7 @@ fun InstallChoiceContent(
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
-            WarningCard(isDark = isDarkMode, message = errorMessage ?: "")
+            WarningCard(message = errorMessage ?: "")
         }
 
         if (isMixedModuleZip && selectionMode == MmzSelectionMode.INITIAL_CHOICE && totalModuleCount == 1) {
@@ -181,10 +177,6 @@ fun InstallChoiceContent(
                             }
                         },
                         text = stringResource(if (isBack) R.string.back else R.string.cancel),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = if (isDynamicColor) COUITheme.colorScheme.secondaryContainer else COUITheme.colorScheme.secondaryVariant,
-                            textColor = if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary,
-                        ),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -242,7 +234,7 @@ private fun ChoiceLazyList(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = couiSheetCardColors(),
+                    colors = couiInstallerSheetCardColors(),
                 ) {
                     if (baseSelectableEntity != null) {
                         val baseEntityInfo = baseSelectableEntity.app as AppEntity.BaseEntity
@@ -298,7 +290,7 @@ private fun ChoiceLazyList(
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = couiSheetCardColors(),
+                    colors = couiInstallerSheetCardColors(),
                 ) {
                     if (isTreatAsSingle) {
                         // --- Single Base (possibly with Splits) - Use CouiCheckboxWidget inside Card ---
@@ -334,7 +326,7 @@ private fun ChoiceLazyList(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outline,
+                            color = COUITheme.colorScheme.divider,
                         )
                         itemsInGroup
                             .sortedByDescending { (it.app as? AppEntity.BaseEntity)?.versionCode ?: 0 }
@@ -421,7 +413,7 @@ private fun ChoiceLazyList(
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = couiSheetCardColors(),
+                        colors = couiInstallerSheetCardColors(),
                         pressFeedbackType = PressFeedbackType.Sink,
                     ) {
                         CouiCheckboxWidget(
@@ -456,7 +448,7 @@ private fun ChoiceLazyList(
                 item {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = couiSheetCardColors(),
+                        colors = couiInstallerSheetCardColors(),
                     ) {
                         Column {
                             entitiesInGroup.forEach { item ->
@@ -514,7 +506,7 @@ private fun MixedModuleZip_InitialChoice(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = couiSheetCardColors(),
+                colors = couiInstallerSheetCardColors(),
             ) {
                 if (moduleSelectableEntity != null) {
                     val moduleEntityInfo = moduleSelectableEntity.app as AppEntity.ModuleEntity

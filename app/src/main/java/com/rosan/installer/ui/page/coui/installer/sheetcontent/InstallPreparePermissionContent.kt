@@ -26,7 +26,7 @@ import com.rosan.installer.R
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.sortedBest
 import com.rosan.installer.ui.page.main.installer.InstallerViewModel
-import com.rosan.installer.ui.theme.couiSheetCardColors
+import com.rosan.installer.ui.theme.couiInstallerSheetCardColors
 import com.rosan.installer.ui.util.isGestureNavigation
 import com.rosan.installer.util.pm.getBestPermissionLabel
 import io.github.suqi8.coui.kmp.basic.BasicComponent
@@ -63,7 +63,7 @@ fun InstallPreparePermissionContent(viewModel: InstallerViewModel, onBack: () ->
                 .fillMaxWidth()
                 .weight(1f, fill = false)
                 .padding(vertical = 6.dp),
-            colors = couiSheetCardColors(),
+            colors = couiInstallerSheetCardColors(),
         ) {
             LazyColumn {
                 items(permissionList) { permission ->
