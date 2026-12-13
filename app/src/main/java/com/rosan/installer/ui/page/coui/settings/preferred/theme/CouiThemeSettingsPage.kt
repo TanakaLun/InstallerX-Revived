@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -163,8 +162,8 @@ fun CouiThemeSettingsPage(
                             )
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !useOs4) {
                                 CouiSwitchWidget(
-                                    title = stringResource(R.string.theme_settings_use_blur),
-                                    description = stringResource(R.string.theme_settings_use_blur_desc),
+                                    title = stringResource(R.string.theme_settings_coui_material),
+                                    description = stringResource(R.string.theme_settings_coui_material_desc),
                                     checked = uiState.useBlur,
                                     onCheckedChange = { viewModel.dispatch(ThemeSettingsAction.SetUseBlur(it)) },
                                 )

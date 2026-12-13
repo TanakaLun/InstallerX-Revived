@@ -1,79 +1,42 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2025-2026 InstallerX Revived contributors
-@file:OptIn(ExperimentalScrollBarApi::class)
-
 package com.rosan.installer.ui.page.coui.settings.preferred.about
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.BlendMode as ComposeBlendMode
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,62 +44,32 @@ import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
-import com.rosan.installer.ui.library.effect.BgEffectBackground
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
-import com.rosan.installer.ui.page.coui.widgets.CouiNavigationItemWidget
-import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
 import com.rosan.installer.ui.page.coui.widgets.CouiUpdateDialog
 import com.rosan.installer.ui.page.coui.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackButton
-import com.rosan.installer.ui.page.coui.widgets.InstallerCouiComponentHost
-import com.rosan.installer.ui.page.coui.widgets.InstallerCouiProgressiveAppBarSurface
-import com.rosan.installer.ui.page.coui.widgets.InstallerCouiSpinnerPreference
+import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackdropSurface
+import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopAppBar
 import com.rosan.installer.ui.page.main.settings.preferred.about.AboutAction
 import com.rosan.installer.ui.page.main.settings.preferred.about.AboutEvent
 import com.rosan.installer.ui.page.main.settings.preferred.about.AboutState
 import com.rosan.installer.ui.page.main.settings.preferred.about.AboutViewModel
 import com.rosan.installer.ui.page.main.widget.util.LogEventCollector
-import com.rosan.installer.ui.theme.InstallerTheme
-import com.rosan.installer.ui.theme.installerCouiBlurEffect
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
-import io.github.suqi8.coui.kmp.basic.CardDefaults
-import io.github.suqi8.coui.kmp.basic.DropdownArrowEndAction
-import io.github.suqi8.coui.kmp.basic.DropdownDefaults
-import io.github.suqi8.coui.kmp.basic.DropdownImpl
+import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
-import io.github.suqi8.coui.kmp.basic.ListPopupColumn
-import io.github.suqi8.coui.kmp.basic.PopupPositionProvider
 import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.ScrollBehavior
-import io.github.suqi8.coui.kmp.basic.Slider
-import io.github.suqi8.coui.kmp.basic.SmallTitle
-import io.github.suqi8.coui.kmp.basic.SmallTopAppBar
-import io.github.suqi8.coui.kmp.basic.Switch
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
-import io.github.suqi8.coui.kmp.basic.TopAppBarDefaults
-import io.github.suqi8.coui.kmp.basic.VerticalScrollBar
-import io.github.suqi8.coui.kmp.basic.rememberScrollBarAdapter
-import io.github.suqi8.coui.kmp.blur.BlendColorEntry
-import io.github.suqi8.coui.kmp.blur.BlurBlendMode
-import io.github.suqi8.coui.kmp.blur.BlurColors
-import io.github.suqi8.coui.kmp.blur.BlurDefaults
-import io.github.suqi8.coui.kmp.blur.LayerBackdrop
-import io.github.suqi8.coui.kmp.blur.isRuntimeShaderSupported
-import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.blur.textureBlur
-import io.github.suqi8.coui.kmp.interfaces.ExperimentalScrollBarApi
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.PreferenceCategory
+import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.LocalDismissState
-import io.github.suqi8.coui.kmp.utils.overScrollVertical
-import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
-import io.github.suqi8.coui.kmp.window.WindowBottomSheet
 import io.github.suqi8.coui.kmp.window.WindowDialog
-import io.github.suqi8.coui.kmp.window.WindowListPopup
 import org.koin.androidx.compose.koinViewModel
 
 // Unified entry point
@@ -219,702 +152,136 @@ private fun CouiAboutPageInternal(
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-
-    val level = when (AppConfig.LEVEL) {
-        Level.STABLE -> stringResource(id = R.string.stable)
-        Level.PREVIEW -> stringResource(id = R.string.preview)
-        Level.UNSTABLE -> stringResource(id = R.string.unstable)
-    }
-
-    val versionInfoText = stringResource(
-        id = R.string.app_version_info_format,
-        level,
-        AppConfig.VERSION_NAME,
-        AppConfig.VERSION_CODE,
+    val colors = COUITheme.colorScheme
+    val backdrop = rememberCouiBlurBackdrop(useBlur)
+    val scrollBehavior = COUIScrollBehavior()
+    val level = stringResource(
+        when (AppConfig.LEVEL) {
+            Level.STABLE -> R.string.stable
+            Level.PREVIEW -> R.string.preview
+            Level.UNSTABLE -> R.string.unstable
+        },
     )
-    val blurSupported = useBlur && isRuntimeShaderSupported()
-    val useOs4 = false
-    val topBarBackdrop = rememberCouiBlurBackdrop(blurSupported)
-
-    // Scroll state and progress calculations for animations
-    val lazyListState = rememberLazyListState()
-    val topAppBarScrollBehavior = COUIScrollBehavior(canScroll = { !useOs4 })
-    var logoHeightPx by remember { mutableIntStateOf(0) }
-
-    val scrollProgress by remember {
-        derivedStateOf {
-            if (logoHeightPx <= 0) {
-                0f
-            } else {
-                val index = lazyListState.firstVisibleItemIndex
-                val offset = lazyListState.firstVisibleItemScrollOffset
-                if (index > 0) 1f else (offset.toFloat() / logoHeightPx).coerceIn(0f, 1f)
-            }
-        }
-    }
-
+    val version = stringResource(R.string.app_version_info_format, level, AppConfig.VERSION_NAME, AppConfig.VERSION_CODE)
     Scaffold(
         topBar = {
-            run {
-                SmallTopAppBar(
-                    modifier = Modifier.installerCouiBlurEffect(
-                        backdrop = topBarBackdrop,
-                        enabled = scrollProgress == 1f,
-                    ),
-                    title = stringResource(id = R.string.about),
-                    scrollBehavior = topAppBarScrollBehavior,
-                    color = if (topBarBackdrop != null && scrollProgress == 1f) {
-                        Color.Transparent
-                    } else {
-                        COUITheme.colorScheme.backgroundWithCard.copy(alpha = if (scrollProgress == 1f) 1f else 0f)
-                    },
-                    titleColor = COUITheme.colorScheme.labelPrimary.copy(alpha = scrollProgress),
-                    defaultWindowInsetsPadding = false,
-                    navigationIcon = { InstallerCouiBackButton(onClick = { navigator.pop() }) },
-                )
-            }
+            InstallerCouiTopAppBar(
+                title = stringResource(R.string.about),
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior,
+                navigationIcon = { InstallerCouiBackButton(onClick = { navigator.pop() }) },
+            )
         },
-    ) { innerPadding ->
-        Box(modifier = topBarBackdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier) {
-            AboutContentBody(
-                padding = innerPadding,
-                uiState = uiState,
-                versionInfoText = versionInfoText,
-                lazyListState = lazyListState,
-                scrollProgressProvider = { scrollProgress },
-                useBlur = blurSupported,
-                topAppBarScrollBehavior = topAppBarScrollBehavior,
-                onLogoHeightChanged = { logoHeightPx = it },
-                onGetUpdateClicked = onShowUpdateDialog,
-                onDirectUpdateClicked = { viewModel.dispatch(AboutAction.PerformUpdate) },
-                onLicenseClicked = { navigator.push(Route.OpenSourceLicense) },
-                onLogToggle = { viewModel.dispatch(AboutAction.SetEnableFileLogging(it)) },
-                onLogExport = { viewModel.dispatch(AboutAction.ShareLog) },
-                uriHandler = uriHandler,
-                context = context,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AboutContentBody(
-    padding: PaddingValues,
-    uiState: AboutState,
-    versionInfoText: String,
-    lazyListState: LazyListState,
-    scrollProgressProvider: () -> Float,
-    useBlur: Boolean,
-    topAppBarScrollBehavior: ScrollBehavior,
-    onLogoHeightChanged: (Int) -> Unit,
-    onGetUpdateClicked: () -> Unit,
-    onDirectUpdateClicked: () -> Unit,
-    onLicenseClicked: () -> Unit,
-    onLogToggle: (Boolean) -> Unit,
-    onLogExport: () -> Unit,
-    uriHandler: UriHandler,
-    context: Context,
-) {
-    val layoutDirection = LocalLayoutDirection.current
-    val isDark = InstallerTheme.isDark
-
-    // Texture set states
-    var showTextureSet by remember { mutableStateOf(false) }
-    var blurEnable by remember(useBlur) { mutableStateOf(useBlur) }
-    val dynamicBackground = remember { mutableStateOf(isRuntimeShaderSupported()) }
-    val effectBackground = remember { mutableStateOf(isRuntimeShaderSupported()) }
-    var isOs3Effect by remember { mutableStateOf(true) }
-
-    var blurRadius by remember { mutableFloatStateOf(60f) }
-    var noiseCoefficient by remember { mutableFloatStateOf(BlurDefaults.NoiseCoefficient) }
-    var brightness by remember { mutableFloatStateOf(0f) }
-    var contrast by remember { mutableFloatStateOf(1f) }
-    var saturation by remember { mutableFloatStateOf(1f) }
-
-    val backdrop = rememberCouiBlurBackdrop(useBlur)
-    val surface = COUITheme.colorScheme.backgroundWithCard.copy(alpha = 0.6f)
-
-    // Blend configurations map
-    val blendConfigs = remember(surface) {
-        mapOf(
-            "Default" to listOf(BlendColorEntry(surface, BlurBlendMode.SrcOver)),
-            "None" to emptyList(),
-            "SrcOver" to listOf(BlendColorEntry(surface, BlurBlendMode.SrcOver)),
-            "Screen" to listOf(BlendColorEntry(surface, BlurBlendMode.Screen)),
-            "Multiply" to listOf(BlendColorEntry(surface, BlurBlendMode.Multiply)),
-            "Overlay" to listOf(BlendColorEntry(surface, BlurBlendMode.Overlay)),
-            "Soft Light" to listOf(BlendColorEntry(surface, BlurBlendMode.SoftLight)),
-            "Linear Light" to listOf(BlendColorEntry(surface, BlurBlendMode.LinearLight)),
-            "Linear Light Grey" to listOf(BlendColorEntry(surface, BlurBlendMode.LinearLightWithGreyscale)),
-            "Linear Light Lab" to listOf(BlendColorEntry(surface, BlurBlendMode.LinearLightLab)),
-            "Lab Lighten" to listOf(BlendColorEntry(surface, BlurBlendMode.LabLightenWithGreyscale)),
-            "Lab Darken" to listOf(BlendColorEntry(surface, BlurBlendMode.LabDarkenWithGreyscale)),
-            "MI Difference" to listOf(BlendColorEntry(surface, BlurBlendMode.MiDifference)),
-            "MI Color Dodge" to listOf(BlendColorEntry(surface, BlurBlendMode.MiColorDodge)),
-            "MI Color Burn" to listOf(BlendColorEntry(surface, BlurBlendMode.MiColorBurn)),
-            "Plus Lighter" to listOf(BlendColorEntry(surface, BlurBlendMode.PlusLighter)),
-            "Plus Darker" to listOf(BlendColorEntry(surface, BlurBlendMode.PlusDarker)),
-        )
-    }
-
-    val configEntries = blendConfigs.entries.toList()
-    var blendModeIndex by remember { mutableIntStateOf(0) }
-    val currentConfigValue = configEntries.getOrNull(blendModeIndex)?.value ?: emptyList()
-
-    val logoBlend = remember(isDark) {
-        if (isDark) {
-            listOf(
-                BlendColorEntry(Color(0xe6a1a1a1), BlurBlendMode.ColorDodge),
-                BlendColorEntry(Color(0x4de6e6e6), BlurBlendMode.LinearLight),
-                BlendColorEntry(Color(0xff1af500), BlurBlendMode.Lab),
-            )
-        } else {
-            listOf(
-                BlendColorEntry(Color(0xcc4a4a4a), BlurBlendMode.ColorBurn),
-                BlendColorEntry(Color(0xff4f4f4f), BlurBlendMode.LinearLight),
-                BlendColorEntry(Color(0xff1af200), BlurBlendMode.Lab),
-            )
-        }
-    }
-
-    // Layout state
-    val density = LocalDensity.current
-    var logoHeightDp by remember { mutableStateOf(300.dp) }
-    val displayCutoutInsets = WindowInsets.displayCutout.asPaddingValues()
-    val horizontalSafeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
-
-    val listContentPadding = PaddingValues(
-        start = horizontalSafeInsets.calculateStartPadding(layoutDirection) + displayCutoutInsets.calculateLeftPadding(layoutDirection),
-        top = padding.calculateTopPadding(),
-        end = horizontalSafeInsets.calculateEndPadding(layoutDirection) + displayCutoutInsets.calculateRightPadding(layoutDirection),
-        bottom = padding.calculateBottomPadding(),
-    )
-
-    val logoPadding = PaddingValues(
-        top = padding.calculateTopPadding() + 40.dp,
-        start = horizontalSafeInsets.calculateStartPadding(layoutDirection) + displayCutoutInsets.calculateLeftPadding(layoutDirection),
-        end = horizontalSafeInsets.calculateEndPadding(layoutDirection) + displayCutoutInsets.calculateRightPadding(layoutDirection),
-    )
-
-    BgEffectBackground(
-        dynamicBackground = dynamicBackground.value,
-        isOs3Effect = isOs3Effect,
-        modifier = Modifier.fillMaxSize(),
-        bgModifier = backdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier,
-        effectBackground = effectBackground.value,
-        alpha = { 1f - scrollProgressProvider() },
-    ) {
-        // Sticky animated header section
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = logoPadding.calculateTopPadding() + 52.dp,
-                    start = logoPadding.calculateStartPadding(layoutDirection),
-                    end = logoPadding.calculateEndPadding(layoutDirection),
-                )
-                .onSizeChanged { size ->
-                    with(density) { logoHeightDp = size.height.toDp() }
-                },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(88.dp)
-                    .graphicsLayer {
-                        val iconProgress = ((scrollProgressProvider() - 0.35f) / 0.15f).coerceIn(0f, 1f)
-                        alpha = 1 - iconProgress
-                        scaleX = 1 - (iconProgress * 0.05f)
-                        scaleY = 1 - (iconProgress * 0.05f)
-                    },
+    ) { padding ->
+        InstallerCouiBackdropSurface(backdrop = backdrop, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+                contentPadding = PaddingValues(top = padding.calculateTopPadding() + 12.dp, bottom = padding.calculateBottomPadding()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (backdrop != null) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_monochrome),
-                        modifier = Modifier
-                            .requiredSize(160.dp)
-                            .textureBlur(
-                                backdrop = backdrop,
-                                shape = RoundedCornerShape(16.dp),
-                                blurRadius = 200f,
-                                noiseCoefficient = BlurDefaults.NoiseCoefficient,
-                                colors = BlurColors(blendColors = logoBlend),
-                                contentBlendMode = BlendMode.DstIn,
-                                enabled = blurEnable,
-                            ),
-                        contentDescription = null,
-                    )
-                } else if (uiState.appIcon != null) {
-                    Image(
-                        bitmap = uiState.appIcon,
-                        modifier = Modifier.size(80.dp),
-                        contentDescription = stringResource(id = R.string.app_name),
-                    )
-                }
-            }
-
-            Text(
-                modifier = Modifier
-                    .padding(top = 12.dp, bottom = 5.dp)
-                    .graphicsLayer {
-                        val projectNameProgress = ((scrollProgressProvider() - 0.20f) / 0.15f).coerceIn(0f, 1f)
-                        alpha = 1 - projectNameProgress
-                        scaleX = 1 - (projectNameProgress * 0.05f)
-                        scaleY = 1 - (projectNameProgress * 0.05f)
+                item(key = "hero") {
+                    // White branding is part of the gradient artwork, matching the COUI example.
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Brush.linearGradient(listOf(colors.violet, colors.primary, colors.cyan)))
+                            .padding(horizontal = 24.dp, vertical = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Image(painter = painterResource(R.drawable.ic_launcher_monochrome), contentDescription = null, modifier = Modifier.size(60.dp))
+                        Text(text = stringResource(R.string.app_name), fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                        Text(text = version, style = COUITheme.textStyles.bodyM, color = Color.White.copy(alpha = 0.85f), textAlign = TextAlign.Center)
+                        TextButton(text = stringResource(R.string.get_source_code), onClick = { uriHandler.openUri("https://github.com/wxxsfxyzm/InstallerX-Revived") })
                     }
-                    .then(
-                        if (backdrop != null) {
-                            Modifier.textureBlur(
-                                backdrop = backdrop,
-                                shape = RoundedCornerShape(16.dp),
-                                blurRadius = 150f,
-                                noiseCoefficient = noiseCoefficient,
-                                colors = BlurColors(blendColors = logoBlend),
-                                contentBlendMode = ComposeBlendMode.DstIn,
-                                enabled = blurEnable,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    ),
-                text = stringResource(id = R.string.app_name),
-                fontWeight = FontWeight.Bold,
-                fontSize = 35.sp,
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        val versionCodeProgress = ((scrollProgressProvider() - 0.05f) / 0.15f).coerceIn(0f, 1f)
-                        alpha = 1 - versionCodeProgress
-                        scaleX = 1 - (versionCodeProgress * 0.05f)
-                        scaleY = 1 - (versionCodeProgress * 0.05f)
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    color = COUITheme.colorScheme.labelSecondaryVariant,
-                    text = versionInfoText,
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center,
-                )
-                if (uiState.hasUpdate) {
-                    Text(
-                        modifier = Modifier.padding(top = 4.dp),
-                        text = stringResource(R.string.update_available, uiState.remoteVersion),
-                        fontSize = 14.sp,
-                        color = COUITheme.colorScheme.primary,
-                        textAlign = TextAlign.Center,
-                    )
                 }
-            }
-        }
-
-        // Scrollable content area
-        LazyColumn(
-            state = lazyListState,
-            modifier = Modifier
-                .fillMaxSize()
-                .scrollEndHaptic()
-                .overScrollVertical()
-                .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
-            contentPadding = listContentPadding,
-        ) {
-            // Transparent spacer matching logo height
-            item(key = "logoSpacer") {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(
-                            logoHeightDp + 52.dp + logoPadding.calculateTopPadding() - listContentPadding.calculateTopPadding() + 126.dp,
-                        )
-                        .onSizeChanged { size ->
-                            onLogoHeightChanged(size.height)
-                        }
-                        .pointerInput(Unit) {
-                            detectTapGestures {
-                                if (AppConfig.LEVEL != Level.STABLE) {
-                                    showTextureSet = true
+                item(key = "summary") {
+                    Card(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        CardListGroup {
+                            item { BasicComponent(title = stringResource(R.string.app_name), summary = version) }
+                            if (uiState.hasUpdate) {
+                                item {
+                                    BasicComponent(
+                                        title = stringResource(R.string.update_available, uiState.remoteVersion),
+                                        onClick = onShowUpdateDialog,
+                                    )
                                 }
                             }
-                        },
-                    contentAlignment = Alignment.TopCenter,
-                    content = { },
-                )
-            }
-
-            item(key = "about_content") {
-                Column(
-                    modifier = Modifier
-                        .fillParentMaxHeight()
-                        .padding(bottom = listContentPadding.calculateBottomPadding()),
-                ) {
-                    SmallTitle(stringResource(R.string.about))
-
-                    Card(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(bottom = 12.dp)
-                            .then(
-                                if (backdrop != null) {
-                                    Modifier.textureBlur(
-                                        backdrop = backdrop,
-                                        shape = RoundedCornerShape(16.dp),
-                                        blurRadius = blurRadius,
-                                        noiseCoefficient = noiseCoefficient,
-                                        colors = BlurColors(
-                                            blendColors = currentConfigValue,
-                                            brightness = brightness,
-                                            contrast = contrast,
-                                            saturation = saturation,
-                                        ),
-                                        enabled = blurEnable,
-                                    )
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                        colors = CardDefaults.defaultColors(
-                            if (backdrop != null && blurEnable) Color.Transparent else COUITheme.colorScheme.cardBackground,
-                            Color.Transparent,
-                        ),
-                    ) {
-                        CouiNavigationItemWidget(
-                            title = stringResource(R.string.get_source_code),
-                            description = stringResource(R.string.get_source_code_detail),
-                            onClick = { uriHandler.openUri("https://github.com/wxxsfxyzm/InstallerX-Revived") },
-                        )
-                        CouiNavigationItemWidget(
-                            title = stringResource(R.string.open_source_license),
-                            description = stringResource(R.string.open_source_license_settings_description),
-                            onClick = onLicenseClicked,
-                        )
-                        CouiNavigationItemWidget(
-                            title = stringResource(R.string.get_update),
-                            description = stringResource(R.string.get_update_detail),
-                            onClick = onGetUpdateClicked,
-                        )
-                        if (uiState.hasUpdate) {
-                            CouiNavigationItemWidget(
-                                title = stringResource(R.string.get_update_directly),
-                                description = stringResource(R.string.get_update_directly_desc),
-                                onClick = onDirectUpdateClicked,
-                            )
                         }
                     }
-
-                    if (AppConfig.isLogEnabled && context.packageName == BuildConfig.APPLICATION_ID) {
-                        SmallTitle(stringResource(R.string.debug))
-                        Card(
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp)
-                                .padding(bottom = 12.dp)
-                                .then(
-                                    if (backdrop != null) {
-                                        Modifier.textureBlur(
-                                            backdrop = backdrop,
-                                            shape = RoundedCornerShape(16.dp),
-                                            blurRadius = blurRadius,
-                                            noiseCoefficient = noiseCoefficient,
-                                            colors = BlurColors(
-                                                blendColors = currentConfigValue,
-                                                brightness = brightness,
-                                                contrast = contrast,
-                                                saturation = saturation,
-                                            ),
-                                            enabled = blurEnable,
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                            colors = CardDefaults.defaultColors(
-                                if (backdrop != null && blurEnable) Color.Transparent else COUITheme.colorScheme.cardBackground,
-                                Color.Transparent,
-                            ),
-                        ) {
-                            CouiSwitchWidget(
-                                title = stringResource(R.string.save_logs),
-                                description = stringResource(R.string.save_logs_desc),
-                                checked = uiState.enableFileLogging,
-                                onCheckedChange = onLogToggle,
-                            )
-                            AnimatedVisibility(
-                                visible = uiState.enableFileLogging,
-                                enter = fadeIn() + expandVertically(),
-                                exit = fadeOut() + shrinkVertically(),
-                            ) {
-                                BasicComponent(
-                                    title = stringResource(R.string.export_logs),
-                                    summary = stringResource(R.string.export_logs_desc),
-                                    onClick = onLogExport,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
                 }
-            }
-        }
-
-        VerticalScrollBar(
-            adapter = rememberScrollBarAdapter(lazyListState),
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .fillMaxHeight(),
-            trackPadding = listContentPadding,
-        )
-    }
-
-    // Dev mode texture settings bottom sheet
-    if (AppConfig.LEVEL != Level.STABLE) {
-        WindowBottomSheet(
-            show = showTextureSet,
-            title = "Texture Set",
-            onDismissRequest = {
-                showTextureSet = false
-            },
-            insideMargin = DpSize(0.dp, 0.dp),
-        ) {
-            InstallerCouiComponentHost(
-                useOs4 = false,
-                useBlur = useBlur,
-                popupInRootScaffold = false,
-            ) { scope ->
-                Box(modifier = Modifier.fillMaxSize().then(scope.pageBackdropModifier)) {
-                    LazyColumn {
-                        item {
-                            val effectVariantOptions = listOf("OS2", "OS3")
-                            val selectedIndex = if (isOs3Effect) 1 else 0
-                            var isDropdownExpanded by remember { mutableStateOf(false) }
-                            var isHoldDown by remember { mutableStateOf(false) }
-                            val hapticFeedback = LocalHapticFeedback.current
-
-                            if (false) {
-                                InstallerCouiSpinnerPreference(
-                                    title = "Effect Variant",
-                                    items = effectVariantOptions.map { io.github.suqi8.coui.kmp.basic.DropdownItem(text = it) },
-                                    selectedIndex = selectedIndex,
-                                    onSelectedIndexChange = { isOs3Effect = it == 1 },
-                                    insideMargin = PaddingValues(16.dp, 0.dp, 16.dp, 0.dp),
+                item(key = "project") {
+                    PreferenceCategory(title = stringResource(R.string.about))
+                    Card(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        CardListGroup {
+                            item {
+                                ArrowPreference(
+                                    title = stringResource(R.string.get_source_code),
+                                    summary = stringResource(R.string.get_source_code_detail),
+                                    onClick = { uriHandler.openUri("https://github.com/wxxsfxyzm/InstallerX-Revived") },
                                 )
-                            } else {
-                                BasicComponent(
-                                    title = "Effect Variant",
-                                    insideMargin = PaddingValues(16.dp, 0.dp, 16.dp, 0.dp),
-                                    onClick = {
-                                        isDropdownExpanded = !isDropdownExpanded
-                                        if (isDropdownExpanded) {
-                                            isHoldDown = true
-                                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                                        }
-                                    },
-                                    holdDownState = isHoldDown,
-                                    endActions = {
-                                        Text(
-                                            text = effectVariantOptions[selectedIndex],
-                                            modifier = Modifier
-                                                .padding(end = 8.dp)
-                                                .align(Alignment.CenterVertically),
-                                            fontSize = COUITheme.textStyles.bodyM.fontSize,
-                                            color = COUITheme.colorScheme.labelTertiary,
-                                            textAlign = TextAlign.End,
-                                        )
-
-                                        DropdownArrowEndAction(
-                                            actionColor = COUITheme.colorScheme.labelTertiary,
-                                        )
-
-                                        WindowListPopup(
-                                            show = isDropdownExpanded,
-                                            alignment = PopupPositionProvider.Align.End,
-                                            onDismissRequest = { isDropdownExpanded = false },
-                                            onDismissFinished = { isHoldDown = false },
-                                        ) {
-                                            val dismiss = LocalDismissState.current
-                                            ListPopupColumn {
-                                                effectVariantOptions.forEachIndexed { index, text ->
-                                                    key(index) {
-                                                        DropdownImpl(
-                                                            text = text,
-                                                            optionSize = effectVariantOptions.size,
-                                                            isSelected = selectedIndex == index,
-                                                            dropdownColors = DropdownDefaults.dropdownColors(),
-                                                            index = index,
-                                                            onSelectedIndexChange = { selectedIdx ->
-                                                                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                                                                isOs3Effect = (selectedIdx == 1)
-                                                                dismiss?.invoke()
-                                                            },
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
+                            }
+                            item {
+                                ArrowPreference(
+                                    title = stringResource(R.string.get_update),
+                                    summary = stringResource(R.string.get_update_detail),
+                                    onClick = onShowUpdateDialog,
+                                )
+                            }
+                            if (uiState.hasUpdate) {
+                                item {
+                                    ArrowPreference(
+                                        title = stringResource(R.string.get_update_directly),
+                                        summary = stringResource(R.string.get_update_directly_desc),
+                                        onClick = { viewModel.dispatch(AboutAction.PerformUpdate) },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item(key = "legal") {
+                    PreferenceCategory(title = stringResource(R.string.open_source_license))
+                    Card(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        CardListGroup {
+                            item {
+                                ArrowPreference(
+                                    title = stringResource(R.string.open_source_license),
+                                    summary = stringResource(R.string.open_source_license_settings_description),
+                                    onClick = { navigator.push(Route.OpenSourceLicense) },
                                 )
                             }
                         }
-                        item {
-                            BasicComponent(
-                                title = "Effect Background Enabled",
-                                endActions = {
-                                    Switch(
-                                        effectBackground.value,
-                                        {
-                                            effectBackground.value = it
-                                        },
+                    }
+                }
+                if (AppConfig.isLogEnabled && context.packageName == BuildConfig.APPLICATION_ID) {
+                    item(key = "debug") {
+                        PreferenceCategory(title = stringResource(R.string.debug))
+                        Card(modifier = Modifier.padding(horizontal = 16.dp)) {
+                            CardListGroup {
+                                item {
+                                    SwitchPreference(
+                                        title = stringResource(R.string.save_logs),
+                                        summary = stringResource(R.string.save_logs_desc),
+                                        checked = uiState.enableFileLogging,
+                                        onCheckedChange = { viewModel.dispatch(AboutAction.SetEnableFileLogging(it)) },
                                     )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            BasicComponent(
-                                title = "Dynamic Background Enabled",
-                                endActions = {
-                                    Switch(
-                                        dynamicBackground.value,
-                                        {
-                                            dynamicBackground.value = it
-                                        },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            BasicComponent(
-                                title = "Blur Enable",
-                                endActions = {
-                                    Switch(
-                                        blurEnable,
-                                        {
-                                            blurEnable = it
-                                        },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Blur radius setting
-                            BasicComponent(
-                                title = "Blur Radius",
-                                endActions = { ValueText("${blurRadius.toInt()}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = blurRadius / 200f,
-                                        onValueChange = { blurRadius = it * 200f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Noise setting
-                            BasicComponent(
-                                title = "Noise",
-                                endActions = { ValueText("${(noiseCoefficient * 10000).toInt() / 10000f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = noiseCoefficient / 0.1f,
-                                        onValueChange = { noiseCoefficient = it * 0.1f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Brightness setting
-                            BasicComponent(
-                                title = "Brightness",
-                                endActions = { ValueText("${(brightness * 100).toInt() / 100f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = (brightness + 1f) / 2f,
-                                        onValueChange = { brightness = it * 2f - 1f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Contrast setting
-                            BasicComponent(
-                                title = "Contrast",
-                                endActions = { ValueText("${(contrast * 100).toInt() / 100f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = contrast / 3f,
-                                        onValueChange = { contrast = it * 3f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Saturation setting
-                            BasicComponent(
-                                title = "Saturation",
-                                endActions = { ValueText("${(saturation * 100).toInt() / 100f}") },
-                                bottomAction = {
-                                    Slider(
-                                        value = saturation / 3f,
-                                        onValueChange = { saturation = it * 3f },
-                                    )
-                                },
-                                insideMargin = PaddingValues(16.dp, 16.dp, 16.dp, 0.dp),
-                            )
-                        }
-                        item {
-                            // Blend mode setting
-                            val currentConfigName = configEntries.getOrNull(blendModeIndex)?.key ?: "Default"
-                            val modeId = blendConfigs[currentConfigName]
-                            BasicComponent(
-                                title = "Blend Mode",
-                                endActions = {
-                                    ValueText(currentConfigName + if (modeId != null) " ($modeId)" else "")
-                                },
-                                bottomAction = {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    ) {
-                                        TextButton(
-                                            text = "Prev",
-                                            onClick = {
-                                                blendModeIndex = (blendModeIndex - 1 + blendConfigs.size) % blendConfigs.size
-                                            },
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        TextButton(
-                                            text = "Next",
-                                            onClick = {
-                                                blendModeIndex = (blendModeIndex + 1) % blendConfigs.size
-                                            },
-                                            modifier = Modifier.weight(1f),
+                                }
+                                if (uiState.enableFileLogging) {
+                                    item {
+                                        BasicComponent(
+                                            title = stringResource(R.string.export_logs),
+                                            summary = stringResource(R.string.export_logs_desc),
+                                            onClick = { viewModel.dispatch(AboutAction.ShareLog) },
                                         )
                                     }
-                                },
-                            )
+                                }
+                            }
                         }
-                        item { Spacer(modifier = Modifier.height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) }
                     }
                 }
+                item { Spacer(modifier = Modifier.height(16.dp).navigationBarsPadding()) }
             }
         }
     }
-}
-
-@Suppress("FunctionName")
-@Composable
-private fun ValueText(text: String) {
-    Text(
-        text = text,
-        fontSize = COUITheme.textStyles.bodyM.fontSize,
-        color = COUITheme.colorScheme.labelTertiary,
-    )
 }

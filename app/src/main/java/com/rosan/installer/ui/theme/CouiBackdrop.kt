@@ -2,8 +2,8 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.theme
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -11,9 +11,16 @@ import androidx.compose.ui.graphics.Shape
 import io.github.suqi8.coui.kmp.blur.BlendColorEntry
 import io.github.suqi8.coui.kmp.blur.BlurColors
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.MaterialBlendMode
+import io.github.suqi8.coui.kmp.blur.MaterialBlurStyle
+import io.github.suqi8.coui.kmp.blur.ViewBlurStyle
+import io.github.suqi8.coui.kmp.blur.couiMaterialBlur
+import io.github.suqi8.coui.kmp.blur.couiViewBlur
 import io.github.suqi8.coui.kmp.blur.isRuntimeShaderSupported
 import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.blur.textureBlur
+import io.github.suqi8.coui.kmp.effect.MaterialBackdropProvider
+import io.github.suqi8.coui.kmp.effect.MaterialBlurProvider
 import io.github.suqi8.coui.kmp.theme.COUITheme
 
 /**
@@ -70,4 +77,43 @@ fun Modifier.installerCouiBlurEffect(
             ),
         ),
     )
+}
+
+/** Only provide this around chrome outside the recorded page. */
+@Composable
+fun rememberCouiMaterialBackdrop(backdrop: LayerBackdrop?): MaterialBackdropProvider? = remember(backdrop) {
+    backdrop?.let {
+        MaterialBackdropProvider { spec, shape ->
+            Modifier.couiViewBlur(
+                backdrop = it,
+                style = ViewBlurStyle(
+                    blurRadiusPx = spec.blurRadiusPx,
+                    layer1 = spec.layer1,
+                    mode1 = spec.mode1,
+                    layer2 = spec.layer2,
+                    mode2 = spec.mode2,
+                ),
+                shape = shape,
+            )
+        }
+    }
+}
+
+/** Popup windows render outside the recorded content and can sample the page. */
+@Composable
+fun rememberCouiPopupMaterialBlur(backdrop: LayerBackdrop?): MaterialBlurProvider? = remember(backdrop) {
+    backdrop?.let {
+        MaterialBlurProvider { spec, shape ->
+            Modifier.couiMaterialBlur(
+                backdrop = it,
+                style = MaterialBlurStyle(
+                    blurRadiusPx = spec.blurRadiusPx,
+                    mixColor = spec.mixColor,
+                    blendColor = spec.blendColor,
+                    blendMode = MaterialBlendMode.valueOf(spec.blendMode.name),
+                ),
+                shape = shape,
+            )
+        }
+    }
 }

@@ -3,6 +3,7 @@
 package com.rosan.installer.ui.page.coui.widgets
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,14 +18,18 @@ import com.rosan.installer.ui.icons.AppMiuixIcons
 import com.rosan.installer.ui.theme.getCouiAppBarColor
 import com.rosan.installer.ui.theme.installerCouiBlurEffect
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
+import com.rosan.installer.ui.theme.rememberCouiPopupMaterialBlur
 import io.github.suqi8.coui.kmp.basic.BasicComponentDefaults
 import io.github.suqi8.coui.kmp.basic.DropdownItem
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.TopAppBar
+import io.github.suqi8.coui.kmp.basic.glowScrollOffsetPx
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
+import io.github.suqi8.coui.kmp.blur.TopAppBarGlow
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.effect.LocalPopupMaterialBlur
 import io.github.suqi8.coui.kmp.preference.WindowSpinnerPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
 
@@ -47,7 +52,11 @@ internal fun InstallerCouiComponentHost(
 ) {
     val backdrop = rememberCouiBlurBackdrop(useBlur)
     val scope = remember(backdrop) { CouiComponentScope(backdrop) }
-    CompositionLocalProvider(LocalCouiComponentScope provides scope) {
+    CompositionLocalProvider(
+        LocalCouiComponentScope provides scope,
+        io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled provides useBlur,
+        LocalPopupMaterialBlur provides rememberCouiPopupMaterialBlur(backdrop),
+    ) {
         Scaffold(modifier = modifier, containerColor = containerColor, contentWindowInsets = WindowInsets(0)) {
             content(scope)
         }
@@ -66,9 +75,24 @@ internal fun InstallerCouiTopAppBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val colors = COUITheme.colorScheme
+    val glow: (@Composable BoxScope.() -> Unit)? = if (backdrop != null) {
+        {
+            TopAppBarGlow(
+                backdrop = backdrop,
+                scrollOffsetPx = scrollBehavior?.glowScrollOffsetPx() ?: if (isContentScrolled == true) Float.MAX_VALUE else 0f,
+                isDark = colors.isDark,
+                baseColor = colors.backgroundWithCard,
+                enabled = true,
+            )
+        }
+    } else {
+        null
+    }
     TopAppBar(
         title = title,
-        modifier = modifier.installerCouiBlurEffect(backdrop),
+        modifier = modifier,
+        glow = glow,
         color = backdrop.getCouiAppBarColor(),
         scrollBehavior = scrollBehavior,
         navigationIcon = navigationIcon,
@@ -78,7 +102,9 @@ internal fun InstallerCouiTopAppBar(
 
 @Composable
 internal fun InstallerCouiBackdropSurface(backdrop: LayerBackdrop?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Box(modifier.then(backdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier)) { content() }
+    CompositionLocalProvider(LocalPopupMaterialBlur provides rememberCouiPopupMaterialBlur(backdrop)) {
+        Box(modifier.then(backdrop?.let { Modifier.layerBackdrop(it) } ?: Modifier)) { content() }
+    }
 }
 
 @Composable

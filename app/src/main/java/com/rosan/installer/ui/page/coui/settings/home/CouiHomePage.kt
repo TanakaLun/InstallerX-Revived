@@ -4,7 +4,6 @@ package com.rosan.installer.ui.page.coui.settings.home
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,11 +25,9 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -58,9 +54,6 @@ import com.rosan.installer.ui.page.main.settings.home.HomePageViewEvent
 import com.rosan.installer.ui.page.main.settings.home.HomePageViewModel
 import com.rosan.installer.ui.page.main.settings.home.HomePageViewState
 import com.rosan.installer.ui.page.main.widget.util.OnLifecycleEvent
-import com.rosan.installer.ui.theme.InstallerTheme
-import com.rosan.installer.ui.theme.couiHomeStatusCardColorActivated
-import com.rosan.installer.ui.theme.couiHomeStatusCardColorDeactivated
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
@@ -71,8 +64,6 @@ import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.COUITheme.isDynamicColor
-import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 import org.koin.androidx.compose.koinViewModel
@@ -142,9 +133,9 @@ fun CouiHomePage(
                     .overScrollVertical()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
                 contentPadding = PaddingValues(
-                    start = innerPadding.calculateStartPadding(layoutDirection) + 12.dp,
-                    top = innerPadding.calculateTopPadding() + 12.dp,
-                    end = innerPadding.calculateEndPadding(layoutDirection) + 12.dp,
+                    start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
+                    top = innerPadding.calculateTopPadding() + 16.dp,
+                    end = innerPadding.calculateEndPadding(layoutDirection) + 16.dp,
                     bottom = outerPadding.calculateBottomPadding(),
                 ),
                 overscrollEffect = null,
@@ -160,7 +151,7 @@ fun CouiHomePage(
                 }
 
                 item {
-                    Card(modifier = Modifier.padding(vertical = 12.dp)) {
+                    Card(modifier = Modifier.padding(vertical = 16.dp)) {
                         BasicComponent(
                             title = stringResource(R.string.home_device_info_model),
                             summary = uiState.deviceName,
@@ -217,7 +208,7 @@ fun CouiHomePage(
                 }
 
                 item {
-                    Card(modifier = Modifier.padding(bottom = 12.dp)) {
+                    Card(modifier = Modifier.padding(bottom = 16.dp)) {
                         BasicComponent(
                             title = stringResource(R.string.home_learn_more_installerx_title),
                             summary = stringResource(R.string.home_learn_more_installerx_desc),
@@ -249,129 +240,55 @@ private fun CouiStatusGrid(
     val isActive = uiState.isDefaultInstaller || uiState.isSystemApp
     val isSystemInstallerActive = uiState.isSystemApp && uiState.globalAuthorizer == Authorizer.None
 
-    // 1. Calculate container background color based on state and theme
-    val containerColor = if (isActive) {
-        when {
-            isDynamicColor -> COUITheme.colorScheme.secondaryContainer
-            InstallerTheme.isDark -> Color(0xFF1A3825)
-            else -> Color(0xFFDFFAE4)
-        }
-    } else {
-        when {
-            isDynamicColor -> COUITheme.colorScheme.errorTextBg
-            InstallerTheme.isDark -> Color(0xFF381A1A)
-            else -> Color(0xFFFAEEEE)
-        }
-    }
-
-    // 2. Calculate text content color
-    // Use proper Material 3 on-container colors for dynamic, and fallback to onSurface (black/white) for hardcoded
-    val textContentColor = if (isActive) {
-        if (isDynamicColor) COUITheme.colorScheme.labelPrimary else COUITheme.colorScheme.labelPrimary
-    } else {
-        if (isDynamicColor) COUITheme.colorScheme.error else COUITheme.colorScheme.labelPrimary
-    }
-
-    // 3. Derive description text color with slight transparency for hierarchy
-    val descTextColor = textContentColor.copy(alpha = 0.8f)
-
+    val colors = COUITheme.colorScheme
+    val statusColor = if (isActive) colors.primary else colors.error
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Large Status Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.defaultColors(color = containerColor),
+            colors = CardDefaults.defaultColors(color = if (isActive) colors.secondaryContainer else colors.errorTextBg),
             onClick = onInstallerClick,
-            showIndication = true,
-            pressFeedbackType = PressFeedbackType.Tilt,
         ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                // Background Icon
-                // Keep the icon colorful to maintain visual appeal, independent of text color
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .offset(50.dp, 38.dp),
-                    contentAlignment = Alignment.BottomEnd,
-                ) {
-                    Icon(
-                        modifier = Modifier.size(170.dp),
-                        imageVector = if (isActive) AppIcons.Active else Icons.Rounded.ErrorOutline,
-                        tint = if (isActive) {
-                            if (isDynamicColor) {
-                                COUITheme.colorScheme.primary.copy(
-                                    alpha = 0.8f,
-                                )
-                            } else {
-                                couiHomeStatusCardColorActivated
-                            }
-                        } else {
-                            if (isDynamicColor) {
-                                COUITheme.colorScheme.error.copy(
-                                    alpha = 0.8f,
-                                )
-                            } else {
-                                couiHomeStatusCardColorDeactivated
-                            }
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    imageVector = if (isActive) AppIcons.Active else Icons.Rounded.ErrorOutline,
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp),
+                    tint = statusColor,
+                )
+                Text(
+                    text = stringResource(
+                        when {
+                            uiState.isSystemApp -> R.string.working_status_system_installer
+                            uiState.isDefaultInstaller -> R.string.working_status_default_installer
+                            else -> R.string.working_status_not_default_installer
                         },
-                        contentDescription = null,
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(all = 16.dp),
-                ) {
-                    // Slot 1: Main Status Title
+                    ),
+                    style = COUITheme.textStyles.headlineS,
+                    color = colors.labelPrimary,
+                )
+                Text(
+                    text = stringResource(
+                        when {
+                            uiState.isSystemApp -> R.string.working_status_system_installer_desc
+                            uiState.isDefaultInstaller -> R.string.working_status_default_installer_desc
+                            else -> R.string.working_status_not_default_installer_click_details
+                        },
+                    ),
+                    style = COUITheme.textStyles.bodyM,
+                    color = colors.labelSecondary,
+                )
+                if (!isSystemInstallerActive) {
                     Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(
-                            when {
-                                uiState.isSystemApp -> R.string.working_status_system_installer
-                                uiState.isDefaultInstaller -> R.string.working_status_default_installer
-                                else -> R.string.working_status_not_default_installer
-                            },
-                        ),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = textContentColor,
+                        text = stringResource(uiState.globalAuthorizer.displayNameRes),
+                        style = COUITheme.textStyles.bodyM,
+                        color = statusColor,
                     )
-                    Spacer(Modifier.height(2.dp))
-
-                    // Slot 2: Status Description
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(
-                            if (uiState.isSystemApp) {
-                                R.string.working_status_system_installer_desc
-                            } else if (uiState.isDefaultInstaller) {
-                                R.string.working_status_default_installer_desc
-                            } else {
-                                R.string.working_status_not_default_installer_click_details
-                            },
-                        ),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = descTextColor,
-                    )
-
-                    Spacer(Modifier.height(36.dp))
-
-                    // Slot 3: Current Authorizer Type
-                    if (!isSystemInstallerActive) {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(uiState.globalAuthorizer.displayNameRes),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = descTextColor,
-                        )
-                    } else {
-                        Spacer(Modifier.height(16.dp))
-                    }
                 }
             }
         }
@@ -406,7 +323,6 @@ private fun CouiStatCard(modifier: Modifier = Modifier, title: String, value: St
         insideMargin = PaddingValues(16.dp),
         onClick = onClick,
         showIndication = true,
-        pressFeedbackType = PressFeedbackType.Tilt,
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),

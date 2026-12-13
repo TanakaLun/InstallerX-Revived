@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.ui.icons.AppIcons
 import com.rosan.installer.ui.navigation.LocalNavigator
@@ -22,10 +22,11 @@ import com.rosan.installer.ui.page.coui.settings.home.CouiHomePage
 import com.rosan.installer.ui.page.coui.settings.preferred.CouiPreferredPage
 import com.rosan.installer.ui.theme.LocalWindowLayoutInfo
 import com.rosan.installer.ui.theme.WindowLayoutType
+import com.rosan.installer.ui.theme.rememberCouiMaterialBackdrop
 import io.github.suqi8.coui.kmp.basic.FloatingActionButton
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBar
+import io.github.suqi8.coui.kmp.basic.FloatingNavigationBarItem
 import io.github.suqi8.coui.kmp.basic.Icon
-import io.github.suqi8.coui.kmp.basic.NavigationBar
-import io.github.suqi8.coui.kmp.basic.NavigationBarItem
 import io.github.suqi8.coui.kmp.basic.NavigationItem
 import io.github.suqi8.coui.kmp.basic.NavigationRail
 import io.github.suqi8.coui.kmp.basic.NavigationRailItem
@@ -34,6 +35,7 @@ import io.github.suqi8.coui.kmp.basic.SnackbarHost
 import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
+import io.github.suqi8.coui.kmp.effect.LocalMaterialBackdrop
 
 @Composable
 fun CouiMainLayout(
@@ -63,14 +65,16 @@ fun CouiMainLayout(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             bottomBar = {
                 if (!wide) {
-                    NavigationBar {
-                        navigationItems.forEachIndexed { index, item ->
-                            NavigationBarItem(
-                                selected = mainPagerState.selectedPage == index,
-                                onClick = { mainPagerState.animateToPage(index) },
-                                icon = item.icon,
-                                label = item.label,
-                            )
+                    CompositionLocalProvider(LocalMaterialBackdrop provides rememberCouiMaterialBackdrop(backdrop)) {
+                        FloatingNavigationBar {
+                            navigationItems.forEachIndexed { index, item ->
+                                FloatingNavigationBarItem(
+                                    selected = mainPagerState.selectedPage == index,
+                                    onClick = { mainPagerState.animateToPage(index) },
+                                    icon = item.icon,
+                                    label = item.label,
+                                )
+                            }
                         }
                     }
                 }
@@ -87,7 +91,7 @@ fun CouiMainLayout(
             SettingsPagerContent(
                 configCount = configCount, mainPagerState = mainPagerState,
                 navigationItems = navigationItems, snackbarHostState = snackbarHostState,
-                modifier = Modifier.fillMaxSize(), outerPadding = padding, useFloatingBottomBar = false,
+                modifier = Modifier.fillMaxSize(), outerPadding = padding, useFloatingBottomBar = true,
                 useOs4 = false, floatingBackdrop = backdrop, couiBackdrop = backdrop,
             )
         }
