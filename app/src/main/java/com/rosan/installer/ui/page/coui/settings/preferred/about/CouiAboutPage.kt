@@ -2,28 +2,23 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.coui.settings.preferred.about
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,6 +43,7 @@ import com.rosan.installer.core.device.model.Level
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.navigation.Route
+import com.rosan.installer.ui.page.coui.widgets.CouiBlockingLoadingDialog
 import com.rosan.installer.ui.page.coui.widgets.CouiUpdateDialog
 import com.rosan.installer.ui.page.coui.widgets.ErrorDisplaySheet
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackButton
@@ -60,10 +56,10 @@ import com.rosan.installer.ui.page.main.settings.preferred.about.AboutViewModel
 import com.rosan.installer.ui.page.main.widget.util.LogEventCollector
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
 import io.github.suqi8.coui.kmp.basic.BasicComponent
+import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardListGroup
-import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.basic.TextButton
@@ -71,7 +67,6 @@ import io.github.suqi8.coui.kmp.preference.ArrowPreference
 import io.github.suqi8.coui.kmp.preference.PreferenceCategory
 import io.github.suqi8.coui.kmp.preference.SwitchPreference
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.window.WindowDialog
 import org.koin.androidx.compose.koinViewModel
 
 // Unified entry point
@@ -119,17 +114,7 @@ fun CouiAboutPage(
         onDismiss = { showUpdateDialog.value = false },
     )
 
-    WindowDialog(show = showLoadingDialog.value) {
-        BackHandler { /* Block Input */ }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            InfiniteProgressIndicator()
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(text = stringResource(R.string.updating))
-        }
-    }
+    CouiBlockingLoadingDialog(visible = showLoadingDialog.value, text = stringResource(R.string.updating))
 
     updateErrorInfo?.let { sheetInfo ->
         ErrorDisplaySheet(
@@ -194,7 +179,14 @@ private fun CouiAboutPageInternal(
                         Image(painter = painterResource(R.drawable.ic_launcher_monochrome), contentDescription = null, modifier = Modifier.size(60.dp))
                         Text(text = stringResource(R.string.app_name), fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                         Text(text = version, style = COUITheme.textStyles.bodyM, color = Color.White.copy(alpha = 0.85f), textAlign = TextAlign.Center)
-                        TextButton(text = stringResource(R.string.get_source_code), onClick = { uriHandler.openUri("https://github.com/wxxsfxyzm/InstallerX-Revived") })
+                        TextButton(
+                            text = stringResource(R.string.get_source_code),
+                            onClick = { uriHandler.openUri("https://github.com/wxxsfxyzm/InstallerX-Revived") },
+                            minHeight = 40.dp,
+                            insideMargin = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                            colors = ButtonDefaults.textButtonColorsTransparent(textColor = Color.White),
+                            textStyle = COUITheme.textStyles.buttonM,
+                        )
                     }
                 }
                 item(key = "summary") {

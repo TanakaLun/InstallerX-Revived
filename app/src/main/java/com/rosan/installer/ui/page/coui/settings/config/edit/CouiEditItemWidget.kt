@@ -7,19 +7,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -37,21 +29,17 @@ import com.rosan.installer.domain.settings.model.config.InstallerMode
 import com.rosan.installer.domain.settings.model.config.PackageSource
 import com.rosan.installer.domain.settings.model.config.ToastMode
 import com.rosan.installer.ui.icons.AppIcons
-import com.rosan.installer.ui.page.coui.widgets.CouiHintTextField
 import com.rosan.installer.ui.page.coui.widgets.CouiSwitchWidget
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiSpinnerPreference
 import com.rosan.installer.ui.page.main.settings.config.edit.EditViewAction
 import com.rosan.installer.ui.page.main.settings.config.edit.EditViewState
 import com.rosan.installer.ui.page.main.settings.config.edit.dhizukuAwareDescription
 import com.rosan.installer.ui.util.isSystemPackageInstallerActive
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.DropdownItem
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.basic.TextField
-import io.github.suqi8.coui.kmp.basic.TextFieldDefaults
+import io.github.suqi8.coui.kmp.basic.TextFieldMode
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.window.WindowDialog
 import org.koin.compose.koinInject
 
 @Composable
@@ -60,30 +48,34 @@ fun CouiDataNameWidget(
     dispatch: (EditViewAction) -> Unit,
     trailingContent: @Composable (() -> Unit) = {},
 ) {
-    CouiHintTextField(
+    TextField(
         value = state.data.name,
         onValueChange = {
             dispatch(EditViewAction.ChangeDataName(it))
         },
-        labelText = stringResource(id = R.string.config_name),
+        label = stringResource(id = R.string.config_name),
+        backgroundMode = TextFieldMode.Rectangle,
+        useLabelAsPlaceholder = false,
+        singleLine = true,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 12.dp)
-            .focusable(),
+            .padding(vertical = 8.dp, horizontal = 16.dp),
     )
     trailingContent()
 }
 
 @Composable
 fun CouiDataDescriptionWidget(state: EditViewState, dispatch: (EditViewAction) -> Unit) {
-    CouiHintTextField(
+    TextField(
         value = state.data.description,
         onValueChange = { dispatch(EditViewAction.ChangeDataDescription(it)) },
-        labelText = stringResource(id = R.string.config_description),
+        label = stringResource(id = R.string.config_description),
+        backgroundMode = TextFieldMode.Rectangle,
+        useLabelAsPlaceholder = false,
+        singleLine = true,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 12.dp)
-            .focusable(),
+            .padding(vertical = 8.dp, horizontal = 16.dp),
     )
 }
 
@@ -168,8 +160,7 @@ fun CouiDataCustomizeAuthorizerWidget(state: EditViewState, dispatch: (EditViewA
     TextField(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 16.dp)
-            .focusable(),
+            .padding(vertical = 8.dp, horizontal = 16.dp),
         value = customizeAuthorizer,
         onValueChange = { dispatch(EditViewAction.ChangeDataCustomizeAuthorizer(it)) },
         label = stringResource(id = R.string.config_authorizer_customize),
@@ -457,15 +448,12 @@ fun CouiDataInstallRequesterWidget(state: EditViewState, dispatch: (EditViewActi
             TextField(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp, horizontal = 16.dp)
-                    .focusable(),
+                    .padding(vertical = 8.dp, horizontal = 16.dp),
                 value = packageName,
                 onValueChange = {
                     dispatch(EditViewAction.ChangeDataInstallRequester(it))
                 },
-                colors = TextFieldDefaults.textFieldColors(
-                    borderColor = if (isError) COUITheme.colorScheme.error else COUITheme.colorScheme.primary,
-                ),
+                isError = isError,
                 label = stringResource(id = R.string.config_install_requester),
                 useLabelAsPlaceholder = true,
                 singleLine = true,
@@ -578,13 +566,10 @@ fun CouiDataInstallerWidget(state: EditViewState, dispatch: (EditViewAction) -> 
         TextField(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp, horizontal = 16.dp)
-                .focusable(),
+                .padding(vertical = 8.dp, horizontal = 16.dp),
             value = currentInstaller,
             onValueChange = { dispatch(EditViewAction.ChangeDataInstaller(it)) },
-            colors = TextFieldDefaults.textFieldColors(
-                borderColor = if (isError) COUITheme.colorScheme.error else COUITheme.colorScheme.primary,
-            ),
+            isError = isError,
             label = stringResource(id = R.string.config_installer),
             useLabelAsPlaceholder = true,
             singleLine = true,

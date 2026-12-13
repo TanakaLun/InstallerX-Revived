@@ -5,9 +5,7 @@ package com.rosan.installer.ui.page.coui.widgets
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +35,8 @@ import com.rosan.installer.R
 import com.rosan.installer.ui.page.main.widget.chip.NoticeModel
 import io.github.suqi8.coui.kmp.basic.Surface
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.window.WindowDialog
 
@@ -115,31 +114,24 @@ fun CouiInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>)
             onDismissFinished = {
                 selectedNotice = null
             },
-            content = {
-                Column {
-                    SelectionContainer(
-                        modifier = Modifier
-                            .heightIn(max = 360.dp)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        Text(
-                            text = selectedNotice!!.fullDescription,
-                            color = COUITheme.colorScheme.labelPrimary,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        TextButton(
-                            modifier = Modifier.weight(1f),
-                            text = stringResource(R.string.confirm),
-                            onClick = { showDialog.value = false },
-                        )
-                    }
+            customContent = {
+                SelectionContainer(
+                    modifier = Modifier
+                        .padding(horizontal = 24.dp)
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    Text(
+                        text = selectedNotice!!.fullDescription,
+                        color = COUITheme.colorScheme.labelPrimary,
+                    )
                 }
             },
-        )
+        ) {
+            DialogButtonBar(
+                negative = null,
+                positive = DialogButtonBarAction(stringResource(R.string.confirm)) { showDialog.value = false },
+            )
+        }
     }
 }

@@ -54,7 +54,6 @@ import com.rosan.installer.ui.page.coui.widgets.CouiBackButton
 import com.rosan.installer.ui.page.coui.widgets.CouiBadge
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackdropSurface
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopAppBar
-import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopBarIconButton
 import com.rosan.installer.ui.page.main.settings.history.HistoryBadgeType
 import com.rosan.installer.ui.page.main.settings.history.HistoryViewAction
 import com.rosan.installer.ui.page.main.settings.history.HistoryViewModel
@@ -62,10 +61,8 @@ import com.rosan.installer.ui.page.main.settings.history.formatHistoryTime
 import com.rosan.installer.ui.page.main.settings.history.historyAuthorizerText
 import com.rosan.installer.ui.page.main.settings.history.historyBadgeType
 import com.rosan.installer.ui.page.main.settings.history.labelRes
-import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
 import com.rosan.installer.util.toast
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.DropdownEntry
@@ -75,9 +72,9 @@ import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.InfiniteProgressIndicator
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
-import io.github.suqi8.coui.kmp.icon.COUIIcons
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.menu.OverlayIconDropdownMenu
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalDismissState
@@ -587,32 +584,14 @@ private fun HistoryClearConfirmDialog(show: Boolean, onDismiss: () -> Unit, onCo
         show = show,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.history_clear_confirm_title),
-        content = {
-            Column {
-                Text(
-                    text = stringResource(R.string.history_clear_confirm_desc),
-                    color = COUITheme.colorScheme.labelPrimary,
-                )
-                Spacer(modifier = Modifier.size(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
-                        text = stringResource(R.string.clear),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.history_clear_confirm_desc),
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = null,
+            neutral = DialogButtonBarAction(text = stringResource(R.string.clear), onClick = onConfirm),
+        )
+    }
 }
 
 @Composable
@@ -626,30 +605,12 @@ private fun HistoryDisableConfirmDialog(
         show = show,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.history_disable_confirm_title),
-        content = {
-            Column {
-                Text(
-                    text = stringResource(R.string.history_disable_confirm_desc),
-                    color = COUITheme.colorScheme.labelPrimary,
-                )
-                Spacer(modifier = Modifier.size(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDisableAndKeep,
-                        text = stringResource(R.string.history_disable_and_keep),
-                    )
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDisableAndClear,
-                        text = stringResource(R.string.history_disable_and_clear),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.history_disable_confirm_desc),
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.history_disable_and_keep), onClick = onDisableAndKeep),
+            positive = null,
+            neutral = DialogButtonBarAction(text = stringResource(R.string.history_disable_and_clear), onClick = onDisableAndClear),
+        )
+    }
 }

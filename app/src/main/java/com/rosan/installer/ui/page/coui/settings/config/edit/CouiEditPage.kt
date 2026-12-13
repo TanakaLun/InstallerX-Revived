@@ -5,10 +5,7 @@ package com.rosan.installer.ui.page.coui.settings.config.edit
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,15 +13,12 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,36 +33,31 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
-import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
 import com.rosan.installer.ui.navigation.LocalNavigator
 import com.rosan.installer.ui.page.coui.widgets.CouiSettingsTipCard
 import com.rosan.installer.ui.page.coui.widgets.CouiUnsavedChangesDialog
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackButton
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiBackdropSurface
+import com.rosan.installer.ui.page.coui.widgets.InstallerCouiSnackbarHost
 import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopAppBar
-import com.rosan.installer.ui.page.coui.widgets.InstallerCouiTopBarIconButton
 import com.rosan.installer.ui.page.main.settings.config.edit.EditViewAction
 import com.rosan.installer.ui.page.main.settings.config.edit.EditViewEvent
 import com.rosan.installer.ui.page.main.settings.config.edit.EditViewModel
-import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.rememberCouiBlurBackdrop
 import com.rosan.installer.ui.util.isNoneActive
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
-import io.github.suqi8.coui.kmp.basic.SnackbarHost
 import io.github.suqi8.coui.kmp.basic.SnackbarHostState
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.icon.COUIIcons
 import io.github.suqi8.coui.kmp.icon.extended.Close
 import io.github.suqi8.coui.kmp.icon.extended.Ok
-import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
 import io.github.suqi8.coui.kmp.window.WindowDialog
@@ -106,40 +95,18 @@ fun CouiEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { pa
             showAutoApproveSessionDialogState.value = false
         },
         title = stringResource(R.string.warning),
-        content = {
-            Column {
-                Text(
-                    text = stringResource(R.string.config_auto_approve_session_warning),
-                    color = COUITheme.colorScheme.labelPrimary,
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            showAutoApproveSessionDialogState.value = false
-                        },
-                        text = stringResource(R.string.cancel),
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            showAutoApproveSessionDialogState.value = false
-                            dispatch(EditViewAction.ChangeDataAutoApproveSession(true))
-                        },
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.config_auto_approve_session_warning),
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = {
+                showAutoApproveSessionDialogState.value = false
+            }),
+            positive = DialogButtonBarAction(text = stringResource(R.string.confirm), recommended = true, onClick = {
+                showAutoApproveSessionDialogState.value = false
+                dispatch(EditViewAction.ChangeDataAutoApproveSession(true))
+            }),
+        )
+    }
 
     val shouldInterceptBackPress = state.hasUnsavedChanges || state.hasErrors
 
@@ -212,7 +179,7 @@ fun CouiEditPage(id: Long? = null, viewModel: EditViewModel = koinViewModel { pa
                 },
             )
         },
-        snackbarHost = { SnackbarHost(state = snackBarHostState) },
+        snackbarHost = { InstallerCouiSnackbarHost(state = snackBarHostState) },
     ) { paddingValues ->
         InstallerCouiBackdropSurface(
             backdrop = topBarBackdrop,

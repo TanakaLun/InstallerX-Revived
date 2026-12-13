@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import com.rosan.installer.ui.icons.AppMiuixIcons
 import com.rosan.installer.ui.theme.getCouiAppBarColor
 import com.rosan.installer.ui.theme.installerCouiBlurEffect
@@ -24,6 +25,10 @@ import io.github.suqi8.coui.kmp.basic.DropdownItem
 import io.github.suqi8.coui.kmp.basic.IconButton
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
+import io.github.suqi8.coui.kmp.basic.Snackbar
+import io.github.suqi8.coui.kmp.basic.SnackbarDefaults
+import io.github.suqi8.coui.kmp.basic.SnackbarHost
+import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.basic.TopAppBar
 import io.github.suqi8.coui.kmp.basic.glowScrollOffsetPx
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
@@ -54,12 +59,23 @@ internal fun InstallerCouiComponentHost(
     val scope = remember(backdrop) { CouiComponentScope(backdrop) }
     CompositionLocalProvider(
         LocalCouiComponentScope provides scope,
-        io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled provides useBlur,
         LocalPopupMaterialBlur provides rememberCouiPopupMaterialBlur(backdrop),
     ) {
         Scaffold(modifier = modifier, containerColor = containerColor, contentWindowInsets = WindowInsets(0)) {
             content(scope)
         }
+    }
+}
+
+@Composable
+internal fun InstallerCouiSnackbarHost(state: SnackbarHostState) {
+    SnackbarHost(state = state) { data ->
+        val hasControls = data.visuals.withDismissAction || !data.visuals.actionLabel.isNullOrEmpty()
+        Snackbar(
+            data = data,
+            singleLineCornerRadius = if (hasControls) SnackbarDefaults.CornerRadius else SnackbarDefaults.SingleLineCornerRadius,
+            insideMargin = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        )
     }
 }
 

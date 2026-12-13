@@ -20,6 +20,7 @@ import com.rosan.installer.ui.page.coui.settings.config.all.CouiAllPage
 import com.rosan.installer.ui.page.coui.settings.history.CouiHistoryPage
 import com.rosan.installer.ui.page.coui.settings.home.CouiHomePage
 import com.rosan.installer.ui.page.coui.settings.preferred.CouiPreferredPage
+import com.rosan.installer.ui.page.coui.widgets.InstallerCouiSnackbarHost
 import com.rosan.installer.ui.theme.LocalWindowLayoutInfo
 import com.rosan.installer.ui.theme.WindowLayoutType
 import com.rosan.installer.ui.theme.rememberCouiMaterialBackdrop
@@ -31,7 +32,6 @@ import io.github.suqi8.coui.kmp.basic.NavigationItem
 import io.github.suqi8.coui.kmp.basic.NavigationRail
 import io.github.suqi8.coui.kmp.basic.NavigationRailItem
 import io.github.suqi8.coui.kmp.basic.Scaffold
-import io.github.suqi8.coui.kmp.basic.SnackbarHost
 import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.blur.LayerBackdrop
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
@@ -79,11 +79,13 @@ fun CouiMainLayout(
                     }
                 }
             },
-            snackbarHost = { SnackbarHost(state = snackbarHostState) },
+            snackbarHost = { InstallerCouiSnackbarHost(state = snackbarHostState) },
             floatingActionButton = {
                 if (mainPagerState.selectedPage == 1) {
-                    FloatingActionButton(onClick = { navigator.push(Route.EditConfig(-1)) }) {
-                        Icon(imageVector = AppIcons.Add, contentDescription = stringResource(R.string.add))
+                    CompositionLocalProvider(LocalMaterialBackdrop provides rememberCouiMaterialBackdrop(backdrop)) {
+                        FloatingActionButton(onClick = { navigator.push(Route.EditConfig(-1)) }) {
+                            Icon(imageVector = AppIcons.Add, contentDescription = stringResource(R.string.add))
+                        }
                     }
                 }
             },

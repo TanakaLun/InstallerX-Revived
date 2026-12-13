@@ -1020,5 +1020,5 @@
     <string name="network_app_name_server_desc">使用服务器文件名，分析更快。</string>
     <string name="network_app_name_resources_desc">从 APK 资源读取应用名称，分析可能较慢。</string>
     <string name="theme_settings_coui_material">COUI 17 材质与模糊</string>
-    <string name="theme_settings_coui_material_desc">启用材质效果、顶部栏渐进模糊和悬浮导航栏模糊（需要 Android 13 或更高版本）。</string>
+    <string name="theme_settings_coui_material_desc">启用顶部栏渐进模糊，以及悬浮导航栏、菜单和悬浮操作按钮的背景模糊（需要 Android 13 或更高版本）。</string>
 </resources>

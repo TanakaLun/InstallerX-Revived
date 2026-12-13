@@ -35,8 +35,10 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -85,8 +87,9 @@ import io.github.suqi8.coui.kmp.basic.Icon
 import io.github.suqi8.coui.kmp.basic.Scaffold
 import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
 import io.github.suqi8.coui.kmp.basic.TextField
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
@@ -558,9 +561,8 @@ private fun CouiAddPackageDialog(onDismiss: () -> Unit, onConfirm: (NamedPackage
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_add_new_package),
-        content = {
-            Column {
-                Spacer(modifier = Modifier.height(8.dp))
+        customContent = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 TextField(
                     value = name,
                     onValueChange = { name = it },
@@ -576,28 +578,14 @@ private fun CouiAddPackageDialog(onDismiss: () -> Unit, onConfirm: (NamedPackage
                     useLabelAsPlaceholder = true,
                     singleLine = true,
                 )
-                Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = { onConfirm(NamedPackage(name, packageName)) },
-                        enabled = isConfirmEnabled,
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
             }
         },
-    )
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = DialogButtonBarAction(text = stringResource(R.string.confirm), enabled = isConfirmEnabled, recommended = true, onClick = { onConfirm(NamedPackage(name, packageName)) }),
+        )
+    }
 }
 
 /**
@@ -615,32 +603,14 @@ private fun CouiDeleteNamedPackageConfirmationDialog(item: NamedPackage, onDismi
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_confirm_deletion),
-        content = {
-            Column {
-                Text(stringResource(R.string.config_confirm_deletion_desc, item.name))
-                Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.delete),
-                        colors = ButtonDefaults.textButtonColors(
-                            textColor = MaterialTheme.colorScheme.error,
-                        ),
-                        onClick = onConfirm,
-                    )
-                }
-            }
-        },
-    )
+        summary = stringResource(R.string.config_confirm_deletion_desc, item.name),
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = null,
+            neutral = DialogButtonBarAction(text = stringResource(R.string.delete), onClick = onConfirm),
+        )
+    }
 }
 
 /**
@@ -770,9 +740,8 @@ private fun CouiAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> Un
         show = showState.value,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.config_add_new_shared_uid),
-        content = {
-            Column {
-                Spacer(modifier = Modifier.height(8.dp))
+        customContent = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 TextField(
                     value = uidName,
                     onValueChange = { uidName = it },
@@ -789,31 +758,17 @@ private fun CouiAddUidDialog(onDismiss: () -> Unit, onConfirm: (SharedUid) -> Un
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
-                Spacer(modifier = Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.cancel),
-                        onClick = onDismiss,
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        text = stringResource(R.string.confirm),
-                        onClick = {
-                            val uidValue = uidValueString.toInt()
-                            onConfirm(SharedUid(uidName, uidValue))
-                        },
-                        enabled = isConfirmEnabled,
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
             }
         },
-    )
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = DialogButtonBarAction(text = stringResource(R.string.confirm), enabled = isConfirmEnabled, recommended = true, onClick = {
+                val uidValue = uidValueString.toInt()
+                onConfirm(SharedUid(uidName, uidValue))
+            }),
+        )
+    }
 }
 
 /**
@@ -830,29 +785,13 @@ private fun CouiDeleteSharedUidConfirmationDialog(item: SharedUid, onDismiss: ()
     WindowDialog(
         show = showState.value,
         title = stringResource(R.string.config_confirm_deletion),
+        onDismissRequest = onDismiss,
+        summary = stringResource(R.string.config_confirm_deletion_desc, item.uidName),
     ) {
-        Column {
-            Text(stringResource(R.string.config_confirm_deletion_desc, item.uidName))
-            Spacer(modifier = Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                TextButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(R.string.cancel),
-                    onClick = onDismiss,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(R.string.delete),
-                    colors = ButtonDefaults.textButtonColors(
-                        textColor = MaterialTheme.colorScheme.error,
-                    ),
-                    onClick = onConfirm,
-                )
-            }
-        }
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = null,
+            neutral = DialogButtonBarAction(text = stringResource(R.string.delete), onClick = onConfirm),
+        )
     }
 }

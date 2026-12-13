@@ -6,19 +6,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -64,7 +58,6 @@ import com.rosan.installer.ui.util.readBackupText
 import com.rosan.installer.ui.util.writeBackupText
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.BasicComponentColors
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.COUIScrollBehavior
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.Scaffold
@@ -72,8 +65,8 @@ import io.github.suqi8.coui.kmp.basic.SmallTitle
 import io.github.suqi8.coui.kmp.basic.SnackbarDuration
 import io.github.suqi8.coui.kmp.basic.SnackbarHostState
 import io.github.suqi8.coui.kmp.basic.SnackbarResult
-import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
@@ -440,38 +433,14 @@ private fun CouiRestoreBackupConfirmDialog(
         show = show,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.backup_settings_restore_confirm_title),
-        content = {
-            Column {
-                Text(
-                    text = preview?.formatBackupRestorePreview(context)
-                        ?: stringResource(R.string.backup_settings_restore_confirm_desc),
-                    color = COUITheme.colorScheme.labelPrimary,
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
-        },
-    )
+        summary = preview?.formatBackupRestorePreview(context)
+            ?: stringResource(R.string.backup_settings_restore_confirm_desc),
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = DialogButtonBarAction(text = stringResource(R.string.confirm), recommended = true, onClick = onConfirm),
+        )
+    }
 }
 
 @Composable
@@ -483,24 +452,13 @@ private fun CouiBackupValidationErrorDialog(
         show = errorText != null,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.backup_settings_validation_failed_title),
-        content = {
-            Column {
-                Text(
-                    text = errorText.orEmpty(),
-                    color = COUITheme.colorScheme.labelPrimary,
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                TextButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = onDismiss,
-                    text = stringResource(R.string.confirm),
-                    colors = ButtonDefaults.textButtonColorsPrimary(),
-                )
-            }
-        },
-    )
+        summary = errorText.orEmpty(),
+    ) {
+        DialogButtonBar(
+            negative = null,
+            positive = DialogButtonBarAction(text = stringResource(R.string.confirm), recommended = true, onClick = onDismiss),
+        )
+    }
 }
 
 @Composable
@@ -513,42 +471,18 @@ private fun CouiHideLauncherIconWarningDialog(
         show = show,
         onDismissRequest = onDismiss,
         title = stringResource(R.string.warning),
-        content = {
-            Column {
-                Text(
-                    text = stringResource(R.string.theme_settings_hide_launcher_icon_warning),
-                    color = COUITheme.colorScheme.labelPrimary,
-                )
-                if (DeviceConfig.currentManufacturer == Manufacturer.XIAOMI) {
-                    Text(
-                        text = stringResource(R.string.theme_settings_hide_launcher_icon_warning_xiaomi),
-                        color = COUITheme.colorScheme.labelPrimary,
-                    )
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                        text = stringResource(R.string.cancel),
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    TextButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onConfirm,
-                        text = stringResource(R.string.confirm),
-                        colors = ButtonDefaults.textButtonColorsPrimary(),
-                    )
-                }
-            }
+        summary = if (DeviceConfig.currentManufacturer == Manufacturer.XIAOMI) {
+            stringResource(R.string.theme_settings_hide_launcher_icon_warning) + "\n" +
+                stringResource(R.string.theme_settings_hide_launcher_icon_warning_xiaomi)
+        } else {
+            stringResource(R.string.theme_settings_hide_launcher_icon_warning)
         },
-    )
+    ) {
+        DialogButtonBar(
+            negative = DialogButtonBarAction(text = stringResource(R.string.cancel), onClick = onDismiss),
+            positive = DialogButtonBarAction(text = stringResource(R.string.confirm), recommended = true, onClick = onConfirm),
+        )
+    }
 }
 
 private fun BackupRestorePreview.formatBackupRestorePreview(context: Context): String = buildString {

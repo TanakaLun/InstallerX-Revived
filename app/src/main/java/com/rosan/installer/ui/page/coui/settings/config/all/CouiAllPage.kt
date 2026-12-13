@@ -2,7 +2,6 @@
 // Copyright (C) 2025-2026 InstallerX Revived contributors
 package com.rosan.installer.ui.page.coui.settings.config.all
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,7 +30,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.model.config.ConfigModel
@@ -235,42 +232,32 @@ private fun DataItemWidget(viewModel: AllViewModel, entity: ConfigModel, isDefau
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             IconButton(
-                minHeight = 35.dp,
-                minWidth = 35.dp,
-                backgroundColor = COUITheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
                 onClick = { viewModel.dispatch(AllViewAction.EditDataConfig(entity)) },
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
                     imageVector = COUIIcons.Edit,
-                    tint = COUITheme.colorScheme.labelPrimary.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
+                    tint = COUITheme.colorScheme.labelPrimary,
                     contentDescription = stringResource(id = R.string.edit),
                 )
             }
             if (!isDefault) {
                 IconButton(
-                    minHeight = 35.dp,
-                    minWidth = 35.dp,
-                    backgroundColor = COUITheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
                     onClick = { viewModel.dispatch(AllViewAction.DeleteDataConfig(entity)) },
                 ) {
                     Icon(
                         modifier = Modifier.size(20.dp),
                         imageVector = COUIIcons.Delete,
-                        tint = COUITheme.colorScheme.labelPrimary.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
+                        tint = COUITheme.colorScheme.error,
                         contentDescription = stringResource(id = R.string.delete),
                     )
                 }
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(
-                    minHeight = 35.dp,
-                    minWidth = 35.dp,
-                    backgroundColor = COUITheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
                     onClick = { viewModel.dispatch(AllViewAction.ApplyConfig(entity)) },
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxHeight()
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
@@ -278,16 +265,15 @@ private fun DataItemWidget(viewModel: AllViewModel, entity: ConfigModel, isDefau
                         Icon(
                             modifier = Modifier.size(20.dp),
                             imageVector = COUIIcons.SelectAll,
-                            tint = COUITheme.colorScheme.labelPrimary.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
+                            tint = COUITheme.colorScheme.labelPrimary,
                             contentDescription = stringResource(id = R.string.apply),
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             modifier = Modifier.padding(end = 3.dp),
                             text = stringResource(R.string.config_scope),
-                            color = COUITheme.colorScheme.labelPrimary.copy(alpha = if (isSystemInDarkTheme()) 0.7f else 0.9f),
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 15.sp,
+                            color = COUITheme.colorScheme.labelPrimary,
+                            style = COUITheme.textStyles.buttonM,
                         )
                     }
                 }

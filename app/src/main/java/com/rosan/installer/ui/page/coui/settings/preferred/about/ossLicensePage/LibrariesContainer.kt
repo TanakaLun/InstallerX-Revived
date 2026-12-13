@@ -35,14 +35,13 @@ import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.ui.compose.util.author
 import com.rosan.installer.R
-import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardDefaults
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextButton
+import io.github.suqi8.coui.kmp.layout.DialogButtonBar
+import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.squircle.LocalSquircleEnabled
 import io.github.suqi8.coui.kmp.theme.COUITheme
-import io.github.suqi8.coui.kmp.theme.LocalDismissState
 import io.github.suqi8.coui.kmp.utils.PressFeedbackType
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.scrollEndHaptic
@@ -84,8 +83,7 @@ fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingVal
             summary = licenseSummary,
             onDismissRequest = { showLicenseDialog = false },
             onDismissFinished = { selectedLibrary = null },
-            content = {
-                val dismissState = LocalDismissState.current
+            customContent = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -97,7 +95,7 @@ fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingVal
                             .weight(1f, fill = false)
                             .scrollEndHaptic()
                             .overScrollVertical(),
-                        contentPadding = PaddingValues(bottom = 12.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         overscrollEffect = null,
                     ) {
@@ -130,31 +128,16 @@ fun LibrariesContainer(modifier: Modifier = Modifier, contentPadding: PaddingVal
                             }
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        if (!library.website.isNullOrBlank()) {
-                            TextButton(
-                                modifier = Modifier.weight(1f),
-                                onClick = { uriHandler.openUri(library.website!!) },
-                                text = stringResource(R.string.visit_home_page),
-                            )
-                        }
-
-                        TextButton(
-                            modifier = Modifier.weight(1f),
-                            onClick = { dismissState?.invoke() },
-                            text = stringResource(R.string.close),
-                            colors = ButtonDefaults.textButtonColorsPrimary(),
-                        )
-                    }
                 }
             },
-        )
+        ) {
+            DialogButtonBar(
+                negative = library.website?.takeIf { it.isNotBlank() }?.let { website ->
+                    DialogButtonBarAction(stringResource(R.string.visit_home_page)) { uriHandler.openUri(website) }
+                },
+                positive = DialogButtonBarAction(stringResource(R.string.close), recommended = true) { showLicenseDialog = false },
+            )
+        }
     }
 }
 

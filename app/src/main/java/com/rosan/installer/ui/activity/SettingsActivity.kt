@@ -76,7 +76,6 @@ class SettingsActivity :
 
             CompositionLocalProvider(
                 LocalWindowLayoutInfo provides layoutInfo,
-                io.github.suqi8.coui.kmp.effect.LocalCOUIMaterialEffectEnabled provides uiState.useBlur,
             ) {
                 InstallerTheme(
                     uiStyle = uiState.uiStyle,
