@@ -200,7 +200,7 @@ room3 {
 
 dependencies {
     implementation(project(":coui-ui"))
-    implementation(libs.coui.preference)
+    implementation(project(":coui-preference"))
     implementation(libs.coui.icons)
     implementation(libs.coui.blur)
     testImplementation(libs.kotlin.test.junit)

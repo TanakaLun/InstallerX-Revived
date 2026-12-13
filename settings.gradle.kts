@@ -76,7 +76,10 @@ dependencyResolutionManagement {
         all {
             allVariants {
                 withDependencies {
-                    removeAll { it.group == "io.github.suqi8.coui.kmp" && it.name.startsWith("coui-ui") }
+                    removeAll {
+                        it.group == "io.github.suqi8.coui.kmp" &&
+                            (it.name.startsWith("coui-ui") || it.name.startsWith("coui-preference"))
+                    }
                 }
             }
         }
@@ -93,3 +96,5 @@ include(":baselineprofile")
 
 include(":coui-ui")
 project(":coui-ui").projectDir = file("vendor/coui-ui")
+include(":coui-preference")
+project(":coui-preference").projectDir = file("vendor/coui-preference")

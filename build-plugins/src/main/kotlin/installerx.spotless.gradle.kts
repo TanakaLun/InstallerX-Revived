@@ -17,7 +17,7 @@ spotless {
     kotlin {
         target("**/src/**/*.kt")
         // Preserve upstream COUI sources; app integration and module build files remain checked.
-        targetExclude("**/build/**", "**/generated/**", "vendor/coui-ui/src/**")
+        targetExclude("**/build/**", "**/generated/**", "vendor/coui-ui/src/**", "vendor/coui-preference/src/**")
         ktlint(ktlintVersion)
             .customRuleSets(listOf(composeKtlintRules))
             .editorConfigOverride(
