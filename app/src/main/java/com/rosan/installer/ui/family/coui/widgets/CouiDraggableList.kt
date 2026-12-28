@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.rosan.installer.ui.core.icons.AppIcons
+import com.rosan.installer.ui.miuix.R
 import com.rosan.installer.ui.theme.couiSheetCardColors
 import io.github.suqi8.coui.kmp.basic.BasicComponent
 import io.github.suqi8.coui.kmp.basic.Card
@@ -46,7 +46,7 @@ fun <T> CouiDraggableList(
     cardColors: CardColors? = null,
     startAction: @Composable (() -> Unit)? = {
         Icon(
-            imageVector = ImageVector.vectorResource(AppIcons.DragHandle),
+            imageVector = ImageVector.vectorResource(R.drawable.ic_navigation_rearrange),
             contentDescription = null,
             tint = COUITheme.colorScheme.labelTertiary,
         )
