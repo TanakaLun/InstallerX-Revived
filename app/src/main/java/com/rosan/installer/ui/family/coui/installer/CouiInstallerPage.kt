@@ -301,6 +301,7 @@ fun CouiInstallerPage(
                                 icon = AppMiuixIcons.Close,
                                 iconTint = COUITheme.colorScheme.labelPrimary,
                                 onClick = {
+                                    if (uiState.isConfirmationSubmitting) return@CouiBackButton
                                     if (stage.isSelfSession) {
                                         viewModel.dispatch(InstallerViewAction.ApproveSession(stage.sessionId, false))
                                     } else {
