@@ -58,7 +58,7 @@ jobs:
 
       - name: Verify formatting and UI style migration
         run: |
-          ./gradlew spotlessCheck testUnstableDebugUnitTest --tests "com.rosan.installer.domain.settings.model.preferences.theme.UiStyleTest" --no-configuration-cache
+          ./gradlew spotlessCheck testUnstableDebugUnitTest --tests "com.rosan.installer.data.settings.mapper.UiFamilyMapperTest" --no-configuration-cache
 
       - name: Prepare Magisk Module
         id: package

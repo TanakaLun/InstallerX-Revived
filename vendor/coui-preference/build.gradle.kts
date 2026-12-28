@@ -18,7 +18,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":coui-ui"))
-            api(libs.androidx.compose.foundation)
+            api(libs.compose.foundation)
         }
     }
 }

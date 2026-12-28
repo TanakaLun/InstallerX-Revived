@@ -39,7 +39,6 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         }
 
         // UI Related
-        val UI_STYLE = register(stringPreferencesKey("ui_style"), PreferenceValueType.STRING)
         val UI_USE_BLUR = register(booleanPreferencesKey("ui_use_blur"), PreferenceValueType.BOOLEAN)
         val THEME_MODE = register(stringPreferencesKey("theme_mode"), PreferenceValueType.STRING)
         val THEME_USE_AMOLED = register(booleanPreferencesKey("theme_use_amoled"), PreferenceValueType.BOOLEAN)
@@ -48,6 +47,10 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         val THEME_USE_DYNAMIC_COLOR = register(booleanPreferencesKey("theme_use_dynamic_color"), PreferenceValueType.BOOLEAN)
         val THEME_SEED_COLOR = register(intPreferencesKey("theme_seed_color"), PreferenceValueType.INT)
         val THEME_WALLPAPER_SEED_COLOR = register(intPreferencesKey("theme_wallpaper_seed_color"), PreferenceValueType.INT)
+        val UI_STYLE = register(stringPreferencesKey("ui_style"), PreferenceValueType.STRING)
+        val UI_FAMILY = register(stringPreferencesKey("ui_family"), PreferenceValueType.STRING)
+
+        /** Legacy UI family key. Older versions only read this key, so it is still written alongside [UI_FAMILY]. */
         val UI_USE_MIUIX = register(booleanPreferencesKey("ui_use_miui_x"), PreferenceValueType.BOOLEAN)
         val UI_USE_MIUIX_OS4 = register(booleanPreferencesKey("ui_use_miuix_os4"), PreferenceValueType.BOOLEAN)
         val UI_USE_MIUIX_MONET = register(booleanPreferencesKey("ui_use_miui_x_monet"), PreferenceValueType.BOOLEAN)
@@ -103,6 +106,8 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         // ConfigUtil
         val AUTHORIZER = register(stringPreferencesKey("authorizer"), PreferenceValueType.STRING)
         val CUSTOMIZE_AUTHORIZER = register(stringPreferencesKey("customize_authorizer"), PreferenceValueType.STRING)
+        val UNINSTALL_AUTHORIZER = register(stringPreferencesKey("uninstall_authorizer"), PreferenceValueType.STRING)
+        val UNINSTALL_CUSTOM_COMMAND = register(stringPreferencesKey("uninstall_custom_command"), PreferenceValueType.STRING)
         val UNINSTALL_FLAGS = register(intPreferencesKey("uninstall_flags"), PreferenceValueType.INT)
         val USER_SET_LSPOSED_ACTIVE = register(booleanPreferencesKey("is_lsposed_active"), PreferenceValueType.BOOLEAN)
 
@@ -150,6 +155,10 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
             register(booleanPreferencesKey("try_multiple_authorizers_on_install"), PreferenceValueType.BOOLEAN)
         val SMART_AUTHORIZER_CANDIDATES =
             register(stringPreferencesKey("smart_authorizer_candidates"), PreferenceValueType.STRING)
+        val SHOW_ARCHITECTURE_INFO =
+            register(booleanPreferencesKey("show_architecture_info"), PreferenceValueType.BOOLEAN)
+        val SCAN_BUNDLE_ARCHITECTURES =
+            register(booleanPreferencesKey("scan_bundle_architectures"), PreferenceValueType.BOOLEAN)
         val DETECT_XPOSED_MODULE =
             register(booleanPreferencesKey("detect_xposed_module"), PreferenceValueType.BOOLEAN)
         val QUICK_OPEN_LSPOSED =
@@ -184,8 +193,6 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
             register(booleanPreferencesKey("lab_show_install_initiator"), PreferenceValueType.BOOLEAN)
         val LAB_INSTALL_WITHOUT_USER_ACTION =
             register(booleanPreferencesKey("lab_install_without_user_action"), PreferenceValueType.BOOLEAN)
-        val LAB_RESPECT_PLATFORM_INSTALL_POLICY =
-            register(booleanPreferencesKey("lab_respect_platform_install_policy"), PreferenceValueType.BOOLEAN)
         val LAB_SHIZUKU_NON_ADB_INSTALL =
             register(booleanPreferencesKey("lab_shizuku_non_adb_install"), PreferenceValueType.BOOLEAN)
         val LAB_ENABLE_ABI_OVERRIDE =
@@ -318,6 +325,15 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
     /**
      * Updates the uninstall flags in DataStore using the provided transform function.
      */
+
+    /** Write the UI family and its legacy key in one transaction. */
+    suspend fun putUiFamily(value: String, legacyUseMiuix: Boolean) {
+        dataStore.edit {
+            it[UI_FAMILY] = value
+            it[UI_USE_MIUIX] = legacyUseMiuix
+        }
+    }
+
     suspend fun updateUninstallFlags(transform: (Int) -> Int) {
         dataStore.edit { preferences ->
             val current = preferences[UNINSTALL_FLAGS] ?: 0

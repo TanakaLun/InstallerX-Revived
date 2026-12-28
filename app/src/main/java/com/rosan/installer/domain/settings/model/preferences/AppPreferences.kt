@@ -7,10 +7,11 @@ import com.rosan.installer.domain.settings.model.app.SharedUid
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
 import com.rosan.installer.domain.settings.model.config.NetworkSourceMode
+import com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeColorSpec
 import com.rosan.installer.domain.settings.model.preferences.theme.ThemeMode
-import com.rosan.installer.domain.settings.model.preferences.theme.UiStyle
+import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 
 /**
  * The aggregated state of all application preferences.
@@ -45,17 +46,20 @@ data class AppPreferences(
     val longClickBackgroundInstall: Boolean,
     val tryMultipleAuthorizersOnInstall: Boolean,
     val smartAuthorizerCandidates: List<SmartAuthorizerCandidate>,
-    val showMiuixUI: Boolean,
-    val uiStyle: UiStyle = if (showMiuixUI) UiStyle.MIUIX else UiStyle.MATERIAL,
+    val uiFamily: UiFamily,
     val preferSystemIcon: Boolean,
     val showLauncherIcon: Boolean,
     val userSetLSPosedActive: Boolean,
+    val showArchitectureInfo: Boolean,
+    val scanBundleArchitectures: Boolean,
     val detectXposedModule: Boolean,
     val quickOpenLSPosed: Boolean,
     val managedInstallerPackages: List<NamedPackage>,
     val managedBlacklistPackages: List<NamedPackage>,
     val managedSharedUserIdBlacklist: List<SharedUid>,
     val managedSharedUserIdExemptedPackages: List<NamedPackage>,
+    val uninstallAuthorizer: Authorizer,
+    val uninstallCustomCommand: String,
     val uninstallFlags: Int,
     // Network Settings
     val networkSourceMode: NetworkSourceMode,
@@ -76,7 +80,6 @@ data class AppPreferences(
     val labShowFilePath: Boolean,
     val labShowInstallInitiator: Boolean,
     val labInstallWithoutUserAction: Boolean,
-    val labRespectPlatformInstallPolicy: Boolean,
     val labShizukuNonAdbInstall: Boolean,
     val labEnableAbiOverride: Boolean,
     val labTryDifferentArchitecture: Boolean,
@@ -87,8 +90,7 @@ data class AppPreferences(
     val paletteStyle: PaletteStyle,
     val colorSpec: ThemeColorSpec,
     val useDynamicColor: Boolean,
-    val useMiuixOs4: Boolean = false,
-    val useMiuixMonet: Boolean,
+    val miuixOptions: MiuixOptions,
     val useAppleFloatingBar: Boolean,
     val seedColorInt: Int, // Stored as raw Int from DataStore
     val wallpaperSeedColorInt: Int,

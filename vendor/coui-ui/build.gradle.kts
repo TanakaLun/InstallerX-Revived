@@ -20,7 +20,7 @@ kotlin {
         commonMain.dependencies {
             api(libs.coui.core)
             api(libs.coui.squircle)
-            api(libs.androidx.compose.foundation)
+            api(libs.compose.foundation)
             implementation(libs.androidx.navigationevent.compose)
             implementation(libs.compose.window.size)
             implementation(libs.materialKolor.utilities)
